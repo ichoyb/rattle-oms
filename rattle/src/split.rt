@@ -1,0 +1,48 @@
+//! Day-0 Rattle contract draft for NautilusTrader-aligned SPLIT slicing kernel.
+//! Requires Linux x86-64-v3 Rattle elaboration & proof completion in `rattle/proofs/`.
+
+pub const MAX_SLICES: usize = 4_096;
+
+#[derive(Copy, Clone)]
+pub struct SplitPlan {
+    total_qty: u64,
+    size_increment: u64,
+    min_raw: u64,
+    max_raw: u64,
+    children: usize,
+    ghost valid_bounds: {
+        specs.split_bounds_ok total_qty size_increment min_raw max_raw (children + 1)
+    },
+}
+
+impl SplitPlan {
+    #[total]
+    pub fn total_slices(&self) -> usize
+        ensures { result ≡ self.now.children + 1 }
+    {
+        self.children + 1
+    }
+
+    /// Emits `children + 1` slices into `out`, preserving exact sum conservation
+    /// and leaving `out[written..]` untouched.
+    #[total]
+    pub fn emit_slices(&self, out: &mut [u64]) -> usize
+        requires { out.old.len ≥ self.now.children + 1 }
+        ensures { result ≡ self.now.children + 1 }
+    {
+        let mut remaining: u64 = self.total_qty;
+        let mut idx: usize = 0;
+        let mut rem_after: usize = self.children;
+        while rem_after >= 1 {
+            let reserved: u64 = self.min_raw * (rem_after as u64);
+            let avail: u64 = remaining - reserved;
+            let slice: u64 = if self.max_raw < avail { self.max_raw } else { avail };
+            out[idx] = slice;
+            remaining = remaining - slice;
+            idx = idx + 1;
+            rem_after = rem_after - 1;
+        }
+        out[idx] = remaining;
+        self.children + 1
+    }
+}

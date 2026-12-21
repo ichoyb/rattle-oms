@@ -1,0 +1,60 @@
+//! Day-0 Rattle contract draft for the single-commit RiskLedger & OrderExposure model.
+//!
+//! Mirrors `rust/oms-core/src/risk/{order,ledger,admission,mod}.rs`:
+//! every command builds a candidate order, previews the ledger transition,
+//! validates unified admission rules, and commits atomically.
+//! Full order-slot array proofs will be completed on Linux x86-64-v3.
+
+pub const STATE_ACTIVE: u8 = 0;
+pub const STATE_REDUCING: u8 = 1;
+pub const STATE_HALTED: u8 = 2;
+
+#[derive(Copy, Clone)]
+pub struct OrderExposure {
+    pub is_buy: bool,
+    pub qty: u128,
+    pub notional: u128,
+    pub active: bool,
+    pub reduce_only: bool,
+}
+
+#[derive(Copy, Clone)]
+pub struct RiskLedger {
+    pub net_position: i128,
+    pub pending_buy_qty: u128,
+    pub pending_sell_qty: u128,
+    pub total_reserved_notional: u128,
+    pub active_orders: u32,
+    pub active_reduce_only_buy: u32,
+    pub active_reduce_only_sell: u32,
+    pub balance: u128,
+    pub max_position: u64,
+    ghost safe: {
+        specs.ledger_safe
+            net_position
+            pending_buy_qty
+            pending_sell_qty
+            total_reserved_notional
+            balance
+            max_position
+            active_reduce_only_buy
+            active_reduce_only_sell
+    },
+}
+
+impl RiskLedger {
+    #[total]
+    pub fn new(balance: u128, max_position: u64) -> RiskLedger {
+        RiskLedger {
+            net_position: 0,
+            pending_buy_qty: 0,
+            pending_sell_qty: 0,
+            total_reserved_notional: 0,
+            active_orders: 0,
+            active_reduce_only_buy: 0,
+            active_reduce_only_sell: 0,
+            balance,
+            max_position,
+        }
+    }
+}

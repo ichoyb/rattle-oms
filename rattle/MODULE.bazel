@@ -1,0 +1,9 @@
+# External Bazel module layout aligned with Anthropic Rattle `tests/outside`
+# (pinned commit 3237c1496bb7566637d2bacf51c67d8c984d4e56).
+# On Linux x86-64-v3, check out `anthropics/rattle` at `../../rattle` (sibling of `rattle-oms`).
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../../rattle",
+)

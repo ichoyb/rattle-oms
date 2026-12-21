@@ -1,0 +1,53 @@
+//! Day-0 Rattle contract draft for fixed-capacity sliding-window throttler (Drop mode).
+
+pub struct FixedThrottler {
+    timestamps: Vec<u64>,
+    head: usize,
+    count: usize,
+    limit: usize,
+    interval_ns: u64,
+    last_ts: u64,
+    ghost ring_valid: {
+        (1 ≤ limit)
+        × (1 ≤ interval_ns)
+        × (timestamps.len ≡ limit)
+        × (head < limit)
+        × (count ≤ limit)
+        × (specs.ring_sorted (λ i. timestamps[i]) head count limit last_ts)
+    },
+}
+
+impl FixedThrottler {
+    #[total]
+    pub fn can_admit(&self, now_ns: u64) -> bool {
+        if self.count > 0 && now_ns < self.last_ts {
+            return false;
+        }
+        if self.count < self.limit {
+            return true;
+        }
+        if now_ns < self.interval_ns {
+            return false;
+        }
+        let window_start: u64 = now_ns - self.interval_ns;
+        self.timestamps[self.head] <= window_start
+    }
+
+    #[total]
+    pub fn try_admit(&mut self, now_ns: u64) -> bool {
+        if !self.can_admit(now_ns) {
+            return false;
+        }
+        if self.count < self.limit {
+            let idx: usize = (self.head + self.count) % self.limit;
+            self.timestamps[idx] = now_ns;
+            self.count = self.count + 1;
+        } else {
+            self.timestamps[self.head] = now_ns;
+            let next: usize = self.head + 1;
+            self.head = if next == self.limit { 0 } else { next };
+        }
+        self.last_ts = now_ns;
+        true
+    }
+}

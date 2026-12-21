@@ -1,0 +1,12 @@
+[package]
+name = "oms-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic, fixed-point pre-trade risk gate, sliding-window throttler, and TWAP/SPLIT order slicing kernel."
+
+[features]
+default = []
+# Replaces hot-path bounds-checked slice indexing with unchecked indexing guarded
+# by proven invariants, used solely to isolate Rust bounds-check overhead in Exp A.
+unsafe-unchecked = []

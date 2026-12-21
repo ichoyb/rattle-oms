@@ -1,0 +1,6 @@
+/target
+/workloads
+/rattle/bazel-*
+.DS_Store
+*.verdict
+*.csv

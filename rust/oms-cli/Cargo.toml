@@ -1,0 +1,14 @@
+[package]
+name = "oms-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Standalone zero-FFI workload generator, verifier, and benchmark runner for rattle-oms."
+
+[features]
+default = []
+unsafe-unchecked = ["oms-core/unsafe-unchecked"]
+
+[dependencies]
+oms-core = { path = "../oms-core" }
+sha2 = "0.10"

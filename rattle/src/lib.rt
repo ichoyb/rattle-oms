@@ -1,0 +1,11 @@
+//! Day-0 Rattle kernel crate root (targets Anthropic Rattle commit `3237c149`).
+//!
+//! NOT YET COMPILED/PROVED: requires x86-64-v3 Linux with Rattle bootstrapped.
+//! Mirrors `rust/oms-core` 1:1 with explicit contracts (`requires`/`ensures`) and `#![total]`.
+
+#![total]
+
+pub mod risk;
+pub mod split;
+pub mod throttler;
+pub mod twap;

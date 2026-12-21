@@ -1,0 +1,11 @@
+//! Day-0 Rattle replay entrypoint placeholder.
+//!
+//! Explicitly exits non-zero until ROMS0001 binary decoding, kernel replay, and
+//! digest computation matching `spec/SPECIFICATION.md` §3 are implemented on Linux x86-64-v3.
+//! Never pretends to succeed on any input.
+
+#[unconfined]
+fn main() {
+    eprintln!("error: rattle-oms replay harness is not yet implemented on this Day-0 draft");
+    std::process::exit(2);
+}

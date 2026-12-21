@@ -1,0 +1,3 @@
+# Point this at your local Rattle checkout's user.bazelrc on Linux x86-64-v3.
+# Example: rattle checked out at ../rattle (sibling of rattle-oms).
+try-import %workspace%/../../rattle/user.bazelrc

@@ -1,0 +1,46 @@
+//! Day-0 Rattle contract draft for O(1) TWAP schedule & anti-ghost-slice lifecycle.
+
+#[derive(Copy, Clone)]
+pub struct TwapPlan {
+    size_increment: u64,
+    min_qty: u64,
+    max_qty: u64,
+    horizon_ns: u64,
+    interval_ns: u64,
+    regular_prefix_count: usize,
+    regular_qty: u64,
+    final_regular_qty: u64,
+    extra_remainder_qty: u64, // 0 encodes None (remainder >= min_qty whenever present)
+    total_slices: usize,
+    total_qty: u64,
+    ghost valid_plan: {
+        specs.twap_plan_ok
+            size_increment
+            min_qty
+            max_qty
+            horizon_ns
+            interval_ns
+            regular_prefix_count
+            regular_qty
+            final_regular_qty
+            extra_remainder_qty
+            total_slices
+            total_qty
+    },
+}
+
+impl TwapPlan {
+    #[total]
+    pub fn slice_at(&self, idx: usize) -> u64 {
+        if idx >= self.total_slices {
+            return 0;
+        }
+        if idx < self.regular_prefix_count {
+            self.regular_qty
+        } else if idx == self.regular_prefix_count {
+            self.final_regular_qty
+        } else {
+            self.extra_remainder_qty
+        }
+    }
+}

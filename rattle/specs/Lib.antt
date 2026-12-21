@@ -1,0 +1,78 @@
+-- AnTT specification vocabulary for rattle-oms (Day-0 draft targeting Rattle 3237c149).
+-- Uses verified upstream Rattle 3237c149 primitives (`Prim.Native.Nat`, `RattleIntegers.Integer`).
+-- To be elaborated and proved via `bazel build --define checked=off` on Linux x86-64-v3.
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌≤◌
+from RattleIntegers.Integer use ℤ, pos, neg_ℤ, ◌+ℤ◌, ◌-ℤ◌, ◌≤ℤ◌, ◌<ℤ◌
+from native.Bool use leb
+from std.Bool use cond
+
+abbrev pub max_nat : ℕ → ℕ → ℕ
+max_nat a b = cond (leb a b) b a
+
+-- Split plan conservation, increment alignment, and exact ceil(total_qty / max_raw) count:
+-- `(count - 1) * max_raw < total_qty <= count * max_raw` uniquely pins `count == ceil(total / max)`.
+abbrev pub split_bounds_ok : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+split_bounds_ok total_qty inc min_raw max_raw count =
+  (1 ≤ inc)
+  × (1 ≤ count) × (count ≤ 4096)
+  × (inc ≤ min_raw) × (min_raw ≤ max_raw)
+  × (total_qty % inc ≡ 0) × (min_raw % inc ≡ 0) × (max_raw % inc ≡ 0)
+  × (min_raw * count ≤ total_qty)
+  × ((count - 1) * max_raw < total_qty)
+  × (total_qty ≤ max_raw * count)
+
+-- TWAP O(1) schedule conservation:
+-- regular_prefix * regular_qty + final_regular_qty + extra_qty == total_qty
+abbrev pub twap_sum : ℕ → ℕ → ℕ → ℕ → ℕ
+twap_sum prefix_cnt reg_qty final_reg extra_qty =
+  prefix_cnt * reg_qty + final_reg + extra_qty
+
+-- Exact TWAP specification matching SPECIFICATION.md §2.3 & NautilusTrader twap.rs.
+abbrev pub twap_plan_ok
+  : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+twap_plan_ok inc min_qty max_qty horizon_ns interval_ns prefix_cnt reg_qty final_reg extra_qty total_slices total_qty =
+  let eff_min = max_nat inc min_qty in
+  let num_int = horizon_ns / interval_ns in
+  let q = ((total_qty / inc) / num_int) * inc in
+  let rem = total_qty - (q * num_int) in
+  (1 ≤ inc) × (eff_min ≤ max_qty)
+  × (1 ≤ interval_ns) × (interval_ns ≤ horizon_ns)
+  × (1 ≤ total_qty) × (total_qty % inc ≡ 0)
+  × (1 ≤ total_slices) × (total_slices ≤ 4096)
+  × (twap_sum prefix_cnt reg_qty final_reg extra_qty ≡ total_qty)
+  × (
+      ((q < eff_min)
+       × (eff_min ≤ total_qty) × (total_qty ≤ max_qty)
+       × (prefix_cnt ≡ 0) × (reg_qty ≡ 0) × (final_reg ≡ total_qty)
+       × (extra_qty ≡ 0) × (total_slices ≡ 1))
+    ⊎
+      ((eff_min ≤ q) × (q ≤ max_qty) × (prefix_cnt + 1 ≡ num_int) × (reg_qty ≡ q)
+       × (
+           ((rem ≡ 0) × (final_reg ≡ q) × (extra_qty ≡ 0) × (total_slices ≡ num_int))
+         ⊎
+           ((1 ≤ rem) × (rem < min_qty)
+            × (final_reg ≡ q + rem) × (final_reg ≤ max_qty)
+            × (extra_qty ≡ 0) × (total_slices ≡ num_int))
+         ⊎
+           ((1 ≤ rem) × (min_qty ≤ rem) × (rem ≤ max_qty)
+            × (final_reg ≡ q) × (extra_qty ≡ rem) × (total_slices ≡ num_int + 1))
+         ))
+    )
+
+-- Sliding-window ring ordering invariant for FixedThrottler.
+abbrev pub ring_sorted : (ℕ → ℕ) → ℕ → ℕ → ℕ → ℕ → Type 0
+ring_sorted at_idx head count limit last_ts =
+  (∀ i. (i + 1 < count) → (at_idx ((head + i) % limit) ≤ at_idx ((head + i + 1) % limit)))
+  × ((count ≡ 0) ⊎ (at_idx ((head + count - 1) % limit) ≡ last_ts))
+
+-- Global RiskLedger safety invariant matching `rust/oms-core/src/risk/ledger.rs`:
+-- Reserved notional bounded by balance, worst-case directional exposure bounded by max_pos,
+-- and active reduce_only orders strictly bounded within reducible open position.
+abbrev pub ledger_safe : ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ledger_safe net_pos pending_buy pending_sell reserved balance max_pos ro_buy ro_sell =
+  (reserved ≤ balance)
+  × (net_pos +ℤ pos pending_buy ≤ℤ pos max_pos)
+  × (pos pending_sell -ℤ net_pos ≤ℤ pos max_pos)
+  × ((ro_buy ≡ 0) ⊎ ((net_pos <ℤ pos 0) × (pos pending_buy ≤ℤ neg_ℤ net_pos)))
+  × ((ro_sell ≡ 0) ⊎ ((pos 0 <ℤ net_pos) × (pos pending_sell ≤ℤ net_pos)))

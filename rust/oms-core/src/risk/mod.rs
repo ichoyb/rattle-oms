@@ -265,11 +265,9 @@ impl RiskEngine {
         }
 
         let candidate_order = old_order.with_pending_amend(req.new_price, req.new_qty);
-        let candidate_ledger = self.ledger.preview_transition(
-            old_order.exposure(),
-            candidate_order.exposure(),
-            0,
-        )?;
+        let candidate_ledger =
+            self.ledger
+                .preview_transition(old_order.exposure(), candidate_order.exposure(), 0)?;
 
         validate_candidate_risk(
             &self.config,
@@ -301,11 +299,9 @@ impl RiskEngine {
         // SAFETY: `order_id < self.next_order_id <= self.orders.len()`.
         let old_order = *unsafe { slice_get(&self.orders, order_id as usize) };
         let candidate_order = old_order.with_modify_accepted()?;
-        let candidate_ledger = self.ledger.preview_transition(
-            old_order.exposure(),
-            candidate_order.exposure(),
-            0,
-        )?;
+        let candidate_ledger =
+            self.ledger
+                .preview_transition(old_order.exposure(), candidate_order.exposure(), 0)?;
         self.commit_existing(order_id, candidate_order, candidate_ledger);
         Ok(())
     }
@@ -317,11 +313,9 @@ impl RiskEngine {
         // SAFETY: `order_id < self.next_order_id <= self.orders.len()`.
         let old_order = *unsafe { slice_get(&self.orders, order_id as usize) };
         let candidate_order = old_order.with_modify_rejected()?;
-        let candidate_ledger = self.ledger.preview_transition(
-            old_order.exposure(),
-            candidate_order.exposure(),
-            0,
-        )?;
+        let candidate_ledger =
+            self.ledger
+                .preview_transition(old_order.exposure(), candidate_order.exposure(), 0)?;
         self.commit_existing(order_id, candidate_order, candidate_ledger);
         Ok(())
     }
@@ -332,7 +326,8 @@ impl RiskEngine {
         }
         // SAFETY: `order_id < self.next_order_id <= self.orders.len()`.
         let old_order = *unsafe { slice_get(&self.orders, order_id as usize) };
-        let candidate_order = old_order.with_fill(fill_qty, self.config.instrument.size_increment)?;
+        let candidate_order =
+            old_order.with_fill(fill_qty, self.config.instrument.size_increment)?;
         let pos_delta = match old_order.side {
             OrderSide::Buy => fill_qty as i128,
             OrderSide::Sell => -(fill_qty as i128),
@@ -353,11 +348,9 @@ impl RiskEngine {
         // SAFETY: `order_id < self.next_order_id <= self.orders.len()`.
         let old_order = *unsafe { slice_get(&self.orders, order_id as usize) };
         let candidate_order = old_order.with_cancel()?;
-        let candidate_ledger = self.ledger.preview_transition(
-            old_order.exposure(),
-            candidate_order.exposure(),
-            0,
-        )?;
+        let candidate_ledger =
+            self.ledger
+                .preview_transition(old_order.exposure(), candidate_order.exposure(), 0)?;
         self.commit_existing(order_id, candidate_order, candidate_ledger);
         Ok(())
     }
@@ -1003,9 +996,7 @@ mod tests {
                         Ok(_) => {
                             let in_win = match now.checked_sub(cfg.submit_rate_limit.1) {
                                 None => ref_submit_ts.len(),
-                                Some(start) => {
-                                    ref_submit_ts.iter().filter(|&&t| t > start).count()
-                                }
+                                Some(start) => ref_submit_ts.iter().filter(|&&t| t > start).count(),
                             };
                             assert!(in_win < cfg.submit_rate_limit.0);
                             ref_submit_ts.push(now);
@@ -1076,9 +1067,9 @@ mod tests {
                 8 => {
                     if eng.next_order_id() > 0 {
                         let oid = (next() % (eng.next_order_id() as u64)) as u32;
-                        let had_pending = eng
-                            .order(oid)
-                            .is_some_and(|o| o.status == ReservationStatus::Active && o.pending_amend.is_some());
+                        let had_pending = eng.order(oid).is_some_and(|o| {
+                            o.status == ReservationStatus::Active && o.pending_amend.is_some()
+                        });
                         if eng.on_cancel_or_reject(oid).is_ok() && had_pending {
                             pre_ack_race_cancels += 1;
                         }

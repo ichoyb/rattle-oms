@@ -258,7 +258,10 @@ pub fn gen_stress_risk_stream(count: usize, seed: u64) -> Vec<EventRecord> {
                 2 => TradingState::Halted,
                 _ => TradingState::Active,
             };
-            TypedEvent::RiskSetState { ts_ns: now_ns, state }
+            TypedEvent::RiskSetState {
+                ts_ns: now_ns,
+                state,
+            }
         } else if r < 48 || est_orders == 0 {
             est_orders = est_orders.saturating_add(1);
             let side = if rng.next_u64().is_multiple_of(2) {
@@ -398,8 +401,12 @@ pub fn generate_all<F: FnMut(&str) -> Result<(), String>>(
     full: bool,
     mut log_line: F,
 ) -> Result<(), String> {
-    fs::create_dir_all(out_dir)
-        .map_err(|e| format!("failed to create output directory {}: {e}", out_dir.display()))?;
+    fs::create_dir_all(out_dir).map_err(|e| {
+        format!(
+            "failed to create output directory {}: {e}",
+            out_dir.display()
+        )
+    })?;
     let (n_risk, n_slicing, n_stress) = if full {
         (2_000_000usize, 1_000_000usize, 2_000_000usize)
     } else {
@@ -439,7 +446,10 @@ pub fn generate_all<F: FnMut(&str) -> Result<(), String>>(
         let sha = write_stream(&path, hdr, &recs)
             .map_err(|e| format!("failed to write {}: {e}", path.display()))?;
         let hex = hex_digest(&sha);
-        log_line(&format!("generated {name}: records={} sha256={hex}", recs.len()))?;
+        log_line(&format!(
+            "generated {name}: records={} sha256={hex}",
+            recs.len()
+        ))?;
         manifest.push_str(&format!("{hex}  {name}  records={}\n", recs.len()));
     }
     let manifest_path = out_dir.join("MANIFEST.sha256");
@@ -490,17 +500,17 @@ mod tests {
                     let _ = eng.on_modify_rejected(r.id);
                 }
                 tag::RISK_FILL => {
-                    let had_pending = eng
-                        .order(r.id)
-                        .is_some_and(|o| o.status == ReservationStatus::Active && o.pending_amend.is_some());
+                    let had_pending = eng.order(r.id).is_some_and(|o| {
+                        o.status == ReservationStatus::Active && o.pending_amend.is_some()
+                    });
                     if eng.on_fill(r.id, r.qty).is_ok() && had_pending {
                         race_fills += 1;
                     }
                 }
                 tag::RISK_CANCEL => {
-                    let had_pending = eng
-                        .order(r.id)
-                        .is_some_and(|o| o.status == ReservationStatus::Active && o.pending_amend.is_some());
+                    let had_pending = eng.order(r.id).is_some_and(|o| {
+                        o.status == ReservationStatus::Active && o.pending_amend.is_some()
+                    });
                     if eng.on_cancel_or_reject(r.id).is_ok() && had_pending {
                         race_cancels += 1;
                     }
@@ -509,7 +519,10 @@ mod tests {
             }
         }
         eng.check_invariants();
-        assert!(race_fills > 100, "expected pre-ack race fills, got {race_fills}");
+        assert!(
+            race_fills > 100,
+            "expected pre-ack race fills, got {race_fills}"
+        );
         assert!(
             race_cancels > 50,
             "expected pre-ack race cancels, got {race_cancels}"

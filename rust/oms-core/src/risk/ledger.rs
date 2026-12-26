@@ -63,7 +63,11 @@ impl RiskLedger {
 
     /// True iff worst-case directional position on `side` stays within `max_position`.
     #[inline]
-    pub const fn fits_worst_case_position(&self, side: OrderSide, max_position: QuantityRaw) -> bool {
+    pub const fn fits_worst_case_position(
+        &self,
+        side: OrderSide,
+        max_position: QuantityRaw,
+    ) -> bool {
         let max_pos = max_position as i128;
         let pending = self.pending_qty_for(side);
         if pending > (i128::MAX as u128) {

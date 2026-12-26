@@ -368,7 +368,11 @@ impl TypedEvent {
     }
 }
 
-pub fn write_stream(path: &Path, header: StreamHeader, records: &[EventRecord]) -> io::Result<[u8; 32]> {
+pub fn write_stream(
+    path: &Path,
+    header: StreamHeader,
+    records: &[EventRecord],
+) -> io::Result<[u8; 32]> {
     let file = File::create(path)?;
     let mut writer = BufWriter::new(file);
     let mut hasher = Sha256::new();
@@ -388,7 +392,9 @@ pub fn write_stream(path: &Path, header: StreamHeader, records: &[EventRecord]) 
 
 /// Decodes and validates a binary stream in a single pass (magic, reserved bytes,
 /// overflow-safe length, and monotonic non-decreasing timestamps).
-pub fn decode_stream_bytes(raw: &[u8]) -> Result<(StreamHeader, Vec<EventRecord>, [u8; 32]), String> {
+pub fn decode_stream_bytes(
+    raw: &[u8],
+) -> Result<(StreamHeader, Vec<EventRecord>, [u8; 32]), String> {
     let file_sha: [u8; 32] = Sha256::digest(raw).into();
 
     let header = StreamHeader::decode(raw).map_err(|e| format!("header decode error: {e}"))?;

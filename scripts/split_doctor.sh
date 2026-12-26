@@ -7,6 +7,7 @@ py=${PYTHON:-python3}
 rustc --version
 cargo --version
 cargo clippy --version
+cargo fmt --version
 if [[ $# == 0 ]]; then
   echo "Local test tools found. Use make fetch to populate Cargo."
   exit 0

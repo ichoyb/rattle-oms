@@ -93,7 +93,11 @@ impl TwapPlan {
             if remainder > 0 && inst.min_qty.is_some_and(|m| remainder < m) {
                 (qty_per_interval + remainder, None, num_intervals as usize)
             } else if remainder > 0 {
-                (qty_per_interval, Some(remainder), (num_intervals as usize) + 1)
+                (
+                    qty_per_interval,
+                    Some(remainder),
+                    (num_intervals as usize) + 1,
+                )
             } else {
                 (qty_per_interval, None, num_intervals as usize)
             };

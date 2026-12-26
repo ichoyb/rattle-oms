@@ -3,6 +3,8 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0
 py=${PYTHON:-python3}
+echo "Rust formatting check"
+cargo fmt --all -- --check
 for mode in safe unchecked; do
   flags=(--offline --locked --workspace)
   if [[ "$mode" == unchecked ]]; then flags+=(--features oms-cli/unsafe-unchecked); fi

@@ -22,7 +22,11 @@ use crate::types::{
 };
 
 #[inline]
-pub fn check_price(inst: &InstrumentSpec, price: PriceRaw, precision: u8) -> Result<(), DenyReason> {
+pub fn check_price(
+    inst: &InstrumentSpec,
+    price: PriceRaw,
+    precision: u8,
+) -> Result<(), DenyReason> {
     if precision > inst.price_precision {
         return Err(DenyReason::InvalidPricePrecision);
     }

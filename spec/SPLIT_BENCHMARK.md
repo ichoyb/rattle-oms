@@ -41,7 +41,7 @@ build or a source bootstrap from this peak.
 
 ```sh
 rustup target add x86_64-unknown-linux-musl
-rustup component add clippy
+rustup component add clippy rustfmt
 cargo fetch --locked --target x86_64-unknown-linux-musl
 ```
 

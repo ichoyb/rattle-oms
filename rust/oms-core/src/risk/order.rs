@@ -4,9 +4,7 @@
 //! with an optional unacknowledged pending amendment. Every transition function is pure
 //! and returns a candidate [`OrderReservation`] without touching ledger state.
 
-use crate::types::{
-    DenyReason, NotionalRaw, OrderSide, PriceRaw, QuantityRaw, calc_notional,
-};
+use crate::types::{DenyReason, NotionalRaw, OrderSide, PriceRaw, QuantityRaw, calc_notional};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
@@ -135,7 +133,11 @@ impl OrderReservation {
     }
 
     #[inline]
-    pub const fn with_pending_amend(mut self, price: PriceRaw, target_total_qty: QuantityRaw) -> Self {
+    pub const fn with_pending_amend(
+        mut self,
+        price: PriceRaw,
+        target_total_qty: QuantityRaw,
+    ) -> Self {
         self.pending_amend = Some(PendingAmend {
             price,
             target_total_qty,

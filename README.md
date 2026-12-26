@@ -1,6 +1,9 @@
 # rattle-oms
 
-**SPLIT v0.1.0** · A research implementation of quantity-capped order slicing.
+[![SPLIT CI](https://github.com/ichoyb/rattle-oms/actions/workflows/split.yml/badge.svg)](https://github.com/ichoyb/rattle-oms/actions/workflows/split.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
+**SPLIT v0.1.1** · A research implementation of quantity-capped order slicing.
 Given a total, a trading increment and size limits, the planner returns an ordered
 list of quantities or a refusal. No market data, credentials or exchange connection
 are involved.
@@ -23,7 +26,7 @@ standard library. No build, network or Docker is needed.
 With Rust 1.99.1 installed, `make quick` compares both local Rust variants with
 the Python model on 20,793 cases each and checks five intentionally broken
 implementations. On success both variants print `20793 exact matches`.
-For workspace tests, Clippy, replay and workload regeneration, run `make ci`.
+For workspace formatting, tests, Clippy, replay and workload regeneration, run `make ci`.
 Only the initial dependency fetch needs network access.
 
 ## What has been checked?
@@ -61,14 +64,15 @@ both data files, the sampling design and per-process medians.
 The timer covers planning, emission and result accumulation. These results
 describe the [frozen experiment](spec/evidence/README.md) on one VM. They
 do not estimate live order latency, establish a cause for the rankings or
-measure NautilusTrader. Release v0.1.0 adds arithmetic, tooling and documentation.
-It preserves the measured Rust and Rattle implementation sources.
+measure NautilusTrader. Releases v0.1.0 and v0.1.1 add arithmetic, tooling,
+formatting checks and documentation while preserving the measured SPLIT Rust
+and Rattle implementation sources.
 
 ## Reproduce the proof
 
 Read the [setup guide](spec/SPLIT_REPRODUCTION.md) before downloading tools.
 Use a trusted local Docker daemon with amd64 and AVX2, a regular user with
-Docker access, Rust 1.99.1 via rustup, Clippy, curl, Git, a C/C++ build toolchain,
+Docker access, Rust 1.99.1 via rustup, Clippy, rustfmt, curl, Git, a C/C++ build toolchain,
 tar and lld on Linux. A cold proof reached its 12 GiB container limit.
 
 ```sh
@@ -107,6 +111,7 @@ For uncapped requests the [local specification](spec/SPECIFICATION.md#22-splitpl
 uses the total quantity while the pinned upstream fixture rejects them.
 
 [Evidence index](spec/evidence/README.md) · [Contributing](CONTRIBUTING.md) ·
-[Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+[Security](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md) ·
+[Citation](CITATION.cff) · [Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 Copyright 2026 rattle-oms contributors. Licensed under [Apache-2.0](LICENSE).

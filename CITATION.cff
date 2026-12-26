@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you cite this research kernel or its archived native measurements, please use the metadata below."
+title: "rattle-oms: Formally verified quantity-capped order slicing (SPLIT) in Rattle"
+type: software
+version: "0.1.1"
+date-released: "2026-12-26"
+license: Apache-2.0
+repository-code: "https://github.com/ichoyb/rattle-oms"
+url: "https://github.com/ichoyb/rattle-oms"
+abstract: >-
+  Clean-room, fixed-point, deterministic order slicing (SPLIT) kernel verified
+  in Anthropic Rattle with standalone AnTT arithmetic proofs, a zero-dependency
+  Rust reference implementation, a pinned NautilusTrader comparison fixture,
+  and reproducible Linux x86-64 native benchmark evidence.
+authors:
+  - name: "rattle-oms contributors"
+    website: "https://github.com/ichoyb/rattle-oms"
+keywords:
+  - formal-verification
+  - rattle
+  - antt
+  - rust
+  - order-slicing
+  - quantitative-trading
+  - fixed-point

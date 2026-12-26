@@ -23,26 +23,41 @@ fn write_out(line: &str) -> Result<(), String> {
     writeln!(stdout, "{line}").map_err(|e| format!("stdout write failed: {e}"))
 }
 
-fn cmd_verify(input: &Path) -> Result<(), String> {
+fn cmd_verify(input: &Path, split_only: bool) -> Result<(), String> {
     let (header, records, file_sha) = load_stream(input)?;
+    if split_only {
+        bench::validate_split(header.kind, &records)?;
+    }
     let v = run_verify(header, &records)?;
     write_out(&format!("variant={ENGINE_VARIANT}"))?;
     write_out(&format!("input={}", input.display()))?;
     write_out(&format!("input_sha256={}", hex_digest(&file_sha)))?;
-    write_out(&format!("kind={:?} records={}", header.kind, header.record_count))?;
+    write_out(&format!(
+        "kind={:?} records={}",
+        header.kind, header.record_count
+    ))?;
     write_out(&format!(
         "accepted={} denied={} slices_emitted={}",
         v.stats.accepted, v.stats.denied, v.stats.slices_emitted
     ))?;
-    write_out(&format!("decision_digest={}", hex_digest(&v.decision_digest)))?;
+    write_out(&format!(
+        "decision_digest={}",
+        hex_digest(&v.decision_digest)
+    ))?;
     write_out(&format!("output_digest={}", hex_digest(&v.output_digest)))?;
-    write_out(&format!("final_state_digest={}", hex_digest(&v.state_digest)))?;
+    if split_only {
+        write_out(&format!("step_acc=0x{:016x}", v.step_acc))?;
+    }
+    write_out(&format!(
+        "final_state_digest={}",
+        hex_digest(&v.state_digest)
+    ))?;
     write_out(&format!("expected_acc=0x{:016x}", v.expected_acc))?;
     Ok(())
 }
 
 fn usage() -> String {
-    "Usage:\n  oms-cli generate --out-dir <DIR> [--full]\n  oms-cli verify --input <FILE>\n  oms-cli bench --input <FILE> [--warmup <N>] [--iters <N>]".to_string()
+    "Usage:\n  oms-cli generate --out-dir <DIR> [--full]\n  oms-cli verify --input <FILE>\n  oms-cli verify-split --input <FILE>\n  oms-cli bench-split --input <FILE> --iters <N>\n  oms-cli bench --input <FILE> [--warmup <N>] [--iters <N>]".to_string()
 }
 
 fn parse_usize_arg(args: &[OsString], idx: usize, flag: &str) -> Result<usize, String> {
@@ -81,7 +96,7 @@ fn run_cli() -> Result<(), String> {
             }
             generate::generate_all(&out_dir, full, write_out)
         }
-        "verify" => {
+        "verify" | "verify-split" => {
             let mut input: Option<PathBuf> = None;
             let mut i = 2;
             while i < args.len() {
@@ -95,7 +110,14 @@ fn run_cli() -> Result<(), String> {
                 i += 1;
             }
             let path = input.ok_or_else(usage)?;
-            cmd_verify(&path)
+            cmd_verify(&path, cmd == "verify-split")
+        }
+        "bench-split" if args.len() == 6 && args[2] == "--input" && args[4] == "--iters" => {
+            bench::run_split(
+                Path::new(&args[3]),
+                parse_usize_arg(&args, 5, "--iters")?,
+                write_out,
+            )
         }
         "bench" => {
             let mut input: Option<PathBuf> = None;

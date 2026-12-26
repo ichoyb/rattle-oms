@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "split_replay",
+    proved = True,
+    fallback = False,
+    deps = ["//split_kernel:split_kernel", "@rattle//library/std"],
+)
+
+rattle_binary(
+    name = "split_bench",
+    o3 = True,
+    proved = True,
+    fallback = False,
+    deps = ["//split_kernel:split_kernel", "@rattle//library/std"],
+)

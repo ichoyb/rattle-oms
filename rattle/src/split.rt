@@ -1,7 +1,35 @@
-//! Day-0 Rattle contract draft for NautilusTrader-aligned SPLIT slicing kernel.
-//! Requires Linux x86-64-v3 Rattle elaboration & proof completion in `rattle/proofs/`.
+//! Quantity-capped order slicing, §2.2. Runtime-tested separately from proof checking.
 
 pub const MAX_SLICES: usize = 4_096;
+
+// Both Market and Limit are supported. Only FOK changes the quantity plan.
+// An absent floor is equivalent to zero. An explicit zero cap must survive decoding.
+#[derive(Copy, Clone)]
+pub struct SplitRequest {
+    pub total_qty: u64,
+    pub size_increment: u64,
+    pub min_qty: u64,
+    pub max_qty: Option<u64>,
+    pub max_child_qty: Option<u64>,
+    pub display_qty: u64,
+    pub size_precision: u8,
+    pub qty_precision: u8,
+    pub fok: bool,
+}
+
+#[derive(Copy, Clone)]
+pub enum SplitError {
+    InvalidConfig,
+    InvalidQuantityPrecision,
+    QuantityNotPositive,
+    QuantityNotMultipleOfIncrement,
+    QuantityBelowMinimum,
+    InvalidScheduleParams,
+    FokCannotSplit,
+    ExceedsMaxSlices,
+    CannotSatisfyMinQty,
+    OutputBufferTooSmall,
+}
 
 #[derive(Copy, Clone)]
 pub struct SplitPlan {
@@ -11,11 +39,91 @@ pub struct SplitPlan {
     max_raw: u64,
     children: usize,
     ghost valid_bounds: {
-        specs.split_bounds_ok total_qty size_increment min_raw max_raw (children + 1)
+        specs.Split.split_bounds_ok total_qty size_increment min_raw max_raw (children + 1)
     },
 }
 
 impl SplitPlan {
+    #[total]
+    pub fn new(req: &SplitRequest) -> Result<SplitPlan, SplitError>
+        ensures decision { specs.decision req.now result }
+    {
+        let inc = req.size_increment;
+        let total = req.total_qty;
+        if inc == 0 {
+            return Err(SplitError::InvalidConfig);
+        }
+        if let Some(limit) = req.max_qty {
+            if req.min_qty > limit {
+                return Err(SplitError::InvalidConfig);
+            }
+        }
+        if req.qty_precision > req.size_precision {
+            return Err(SplitError::InvalidQuantityPrecision);
+        }
+        if total == 0 {
+            return Err(SplitError::QuantityNotPositive);
+        }
+        if total % inc != 0 {
+            return Err(SplitError::QuantityNotMultipleOfIncrement);
+        }
+        if total < req.min_qty {
+            return Err(SplitError::QuantityBelowMinimum);
+        }
+        let cap = match (req.max_qty, req.max_child_qty) {
+            (Some(a), Some(b)) => if a < b { a } else { b },
+            (Some(a), None) => a,
+            (None, Some(b)) => b,
+            (None, None) => total,
+        };
+        let upper = cap - cap % inc;
+        if upper == 0 {
+            return Err(SplitError::InvalidScheduleParams);
+        }
+        // Avoid adding upper - 1 to a possibly maximal total.
+        let count = (total - 1) / upper + 1;
+        if count > 1 && req.fok {
+            return Err(SplitError::FokCannotSplit);
+        }
+        if count > MAX_SLICES as u64 {
+            return Err(SplitError::ExceedsMaxSlices);
+        }
+        let floor = if req.display_qty > req.min_qty { req.display_qty } else { req.min_qty };
+        let lower_units = if floor == 0 { 1 } else { (floor - 1) / inc + 1 };
+        if lower_units > (total / inc) / count {
+            return Err(SplitError::CannotSatisfyMinQty);
+        }
+        Ok(SplitPlan {
+            total_qty: total,
+            size_increment: inc,
+            min_raw: lower_units * inc,
+            max_raw: upper,
+            children: (count - 1) as usize,
+        })
+    }
+
+    #[total]
+    pub fn try_emit_slices(&self, out: &mut [u64]) -> Result<usize, SplitError>
+        ensures short {
+            length out.old < self.now.children + 1 →
+            (result ≡ Err types.OutputBufferTooSmall) × (out.new ≡ out.old)
+        }
+        ensures filled {
+            let n = self.now.children + 1 in
+            n ≤ length out.old →
+            (result ≡ Ok n) × (length out.new ≡ length out.old)
+            × (drop n out.new ≡ drop n out.old)
+            × (specs.Split.sum (take n out.new) ≡ self.now.total_qty)
+            × specs.Split.legal self.now.size_increment self.now.min_raw self.now.max_raw (take n out.new)
+            × specs.Split.greedy self.now.min_raw self.now.max_raw self.now.total_qty n (take n out.new)
+        }
+    {
+        if out.len() < self.total_slices() {
+            return Err(SplitError::OutputBufferTooSmall);
+        }
+        Ok(self.emit_slices(out))
+    }
+
     #[total]
     pub fn total_slices(&self) -> usize
         ensures { result ≡ self.now.children + 1 }
@@ -23,12 +131,21 @@ impl SplitPlan {
         self.children + 1
     }
 
-    /// Emits `children + 1` slices into `out`, preserving exact sum conservation
-    /// and leaving `out[written..]` untouched.
     #[total]
     pub fn emit_slices(&self, out: &mut [u64]) -> usize
-        requires { out.old.len ≥ self.now.children + 1 }
+        requires { self.now.children + 1 ≤ length out.old }
         ensures { result ≡ self.now.children + 1 }
+        ensures frame { drop result out.new ≡ drop result out.old }
+        ensures capacity { length out.new ≡ length out.old }
+        ensures conservation { specs.Split.sum (take result out.new) ≡ self.now.total_qty }
+        ensures sizes {
+            specs.Split.legal self.now.size_increment self.now.min_raw self.now.max_raw
+                (take result out.new)
+        }
+        ensures priority {
+            specs.Split.greedy self.now.min_raw self.now.max_raw self.now.total_qty
+                result (take result out.new)
+        }
     {
         let mut remaining: u64 = self.total_qty;
         let mut idx: usize = 0;

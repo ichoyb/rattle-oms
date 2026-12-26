@@ -1,0 +1,18 @@
+NautilusTrader bfa6e5455c894e4245c638418c55aa827bfc5635 (unmodified archive, independent of the differential probe)
+SHA256 e7514236846537e0ae40e68319f4a3e354d32d89aa44e9daa4a555a1c1175090
+Host Darwin arm64. Run from the extracted archive root with a fresh Cargo target directory.
+$ export CARGO_TARGET_DIR="$WORK/nt-pristine-build" CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=4
+$ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+$ cargo test --quiet --locked --offline -p nautilus-trading --test integration split:: -- --test-threads=1
+
+running 118 tests
+....................................................................................... 87/118
+...............................
+test result: ok. 118 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+
+An earlier attempt reused a target directory from the instrumented fixture.
+That binary still included split::oms_split_probe and reported 118 passed, 1 failed
+because no probe input path had been supplied. The result above uses a separate
+build directory and confirms the expected 118 unmodified upstream tests.

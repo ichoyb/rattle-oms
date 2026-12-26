@@ -1,6 +1,6 @@
 # rattle-oms Specification (v1)
 
-Authoritative clean-room specification aligned with `nautechsystems/nautilus_trader` native Rust modules:
+Local clean-room specification drawing on `nautechsystems/nautilus_trader` native Rust modules:
 - `crates/risk/src/engine/mod.rs` (`RiskEngine`)
 - `crates/common/src/throttler.rs` (`Throttler`, Drop mode)
 - `crates/trading/src/algorithm/twap.rs` (`TwapAlgorithm`)
@@ -31,6 +31,11 @@ All core kernel arithmetic is pure integer / fixed-point (`u64`, `i64`, `u128`).
 - **Invariant**: Active timestamps starting at `head` are monotonic non-decreasing; any window contains at most `limit` admitted events.
 
 ### 2.2 `SplitPlan` (Exact Quantity-Capped Slicing)
+
+Step 2 freezes a local fallback. In the [pinned NautilusTrader experiment](SPLIT_REPRODUCTION.md#upstream-comparison)
+a missing venue maximum and missing child cap together led to a denial. Changing the
+local behavior would require a spec and vector revision.
+
 - **Rules**:
   1. `order_type ∈ {Market, Limit}`, `qty_precision <= size_precision`, `total_qty > 0`, `total_qty % inc == 0`, `total_qty >= min_qty` (if set).
   2. `effective_cap = min(inst.max_qty, max_child_qty)` (or `total_qty` if both unset); `max_units = effective_cap / inc >= 1`.
@@ -39,6 +44,39 @@ All core kernel arithmetic is pure integer / fixed-point (`u64`, `i64`, `u128`).
   5. `min_units = max(1, ceil(max(min_qty, display_qty, inc) / inc))`; reject `CannotSatisfyMinQty` if `min_units > units / count`.
   6. Emit `count - 1` children via `reserved = min_raw * remaining_slices; child = min(max_raw, rem - reserved)`, then final slice `rem`.
 - **Guarantees**: `1 <= count <= 4_096`; every slice `s_i` satisfies `min_raw <= s_i <= max_raw` and `s_i % inc == 0`; `Σ s_i == total_qty`; untouched `out[written..]` frame.
+
+#### SPLIT decision contract
+
+The quantity-only request uses `u64` raw fields, `u8` precisions and a FOK
+flag. Market and Limit both use this rule. GTC and IOC use the non-FOK path.
+Absent minimum and display quantities have floor zero. The typed API
+distinguishes `Some(0)` from a missing cap. The wire field `param1 = 0`
+encodes absence. The Rust fixture supplies valid non-quantity configuration,
+which is outside the Rattle request.
+
+Apply the first matching row. Define `upper` as the effective cap rounded
+down to a multiple of `inc`, `N = (total_qty - 1) / upper + 1`, and `lower`
+as the smallest positive multiple of `inc` at least as large as both floors.
+These expressions are mathematical. Check each divisor before machine division.
+
+| Priority | Condition | Denial |
+|---|---|---|
+| 1 | Zero increment or instrument minimum above its supplied maximum | `InvalidConfig` |
+| 2 | Quantity precision above size precision | `InvalidQuantityPrecision` |
+| 3 | Zero total | `QuantityNotPositive` |
+| 4 | Total misaligned to increment | `QuantityNotMultipleOfIncrement` |
+| 5 | Total below instrument minimum | `QuantityBelowMinimum` |
+| 6 | `upper = 0`, including an explicit zero cap | `InvalidScheduleParams` |
+| 7 | FOK with `N > 1` | `FokCannotSplit` |
+| 8 | `N > 4096` | `ExceedsMaxSlices` |
+| 9 | `N × lower > total_qty` | `CannotSatisfyMinQty` |
+
+Otherwise the plan stores the original total and increment, `min_raw = lower`,
+`max_raw = upper` and `children = N - 1`. The fallible emitter returns
+`OutputBufferTooSmall` on length below `N` and leaves the entire buffer
+unchanged. Otherwise it returns `N`, preserves length and satisfies step 6
+and all prefix and suffix guarantees above. The infallible Rattle emitter
+requires sufficient capacity.
 
 ### 2.3 `TwapEngine` (O(1) Time-Sliced Schedule & Lifecycle)
 - **Rules**:
@@ -110,3 +148,21 @@ All core kernel arithmetic is pure integer / fixed-point (`u64`, `i64`, `u128`).
   - `output_digest`: for `TWAP` dispatch (`output_kind=1`) encodes `(idx, 1u8, schedule_id, (slice_index<<1)|is_final, qty)`; for `SPLIT` (`output_kind=2`) encodes `(idx, 2u8, slice_count, slice_0..slice_{n-1})`.
   - `final_state_digest`: encodes canonical `RiskEngine` state (ledger fields, `next_order_id`, submit/modify throttlers in chronological order, and each allocated order `0..next_order_id` including `status`, `side`, `reduce_only`, `confirmed_price`, `confirmed_total_qty`, `cum_filled_qty`, `pending_amend`, `exposure.qty`, `exposure.notional`), followed by canonical `TwapEngine` state (`next_slot`, `active_count`, and each allocated schedule `0..next_slot` including full `TwapPlan` and `next_trigger_ns`).
 - **Benchmark Anti-DCE Accumulator**: `mix_word(acc, w) = acc.wrapping_add(w).wrapping_mul(0x9E37_79B9_7F4A_7C15u64).rotate_left(27)`, consuming per-step `(idx, (tag<<8)|output_kind, code, a, b, c)` + split slices, then folding canonical `RiskEngine` and `TwapEngine` final state post-timing.
+
+### 3.4 SPLIT-only replay profile
+
+`oms-cli verify-split` and `split_replay` accept nonempty Slicing streams
+containing only tag 13. They check the envelope and all records before
+writing results. Tags outside this profile and invalid side, order type or
+time-in-force values reject the whole input. The wider Rust `verify` command
+retains its existing multi-module semantics.
+
+For correctness, the Rattle driver reads standard input and writes little-endian
+`u64` words. Per record, success writes `(1, count, total, slices...)` and
+denial writes `(0, reason_tag, 0)`. The last word is the step accumulator.
+For §3.3 digests the host inserts the zero-based index, tag 13, output kind
+(2 on success or 0 on denial) and `c = 0`. A numeric argument requests one
+warmup and that many repetitions, with one line per run giving its index,
+step accumulator and elapsed nanoseconds. Parsing and trace output are
+outside the timed path. The step accumulator stops before the Rust
+risk and TWAP state fold. Only the two Rust variants compare that final fold.

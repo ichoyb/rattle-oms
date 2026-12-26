@@ -3,7 +3,9 @@
 use oms_core::risk::{ModifyOrderReq, RiskEngine, SubmitOrderReq};
 use oms_core::split::{SplitOrderReq, SplitPlan};
 use oms_core::twap::{TwapEngine, TwapOrderReq, TwapTickOutcome};
-use oms_core::types::{InstrumentSpec, MAX_SLICES, OrderSide, OrderType, TimeInForce, TradingState};
+use oms_core::types::{
+    InstrumentSpec, MAX_SLICES, OrderSide, OrderType, TimeInForce, TradingState,
+};
 use sha2::{Digest, Sha256};
 
 use crate::config::{default_instrument, max_schedules_for, risk_config_for};
@@ -81,8 +83,24 @@ const fn decode_order_enums(rec: &EventRecord) -> Option<(OrderSide, OrderType, 
     Some((side, order_type, tif))
 }
 
+pub fn split_request(rec: &EventRecord) -> Option<SplitOrderReq> {
+    let (_, order_type, tif) = decode_order_enums(rec)?;
+    Some(SplitOrderReq {
+        total_qty: rec.qty,
+        qty_precision: rec.precision,
+        order_type,
+        tif,
+        max_child_qty: (rec.param1 != 0).then_some(rec.param1),
+        display_qty: (rec.param2 != 0).then_some(rec.param2),
+    })
+}
+
 #[inline]
-pub fn step_record(state: &mut ReplayState, rec: &EventRecord, stats: &mut RunStats) -> StepDecision {
+pub fn step_record(
+    state: &mut ReplayState,
+    rec: &EventRecord,
+    stats: &mut RunStats,
+) -> StepDecision {
     match rec.tag {
         tag::RISK_SET_STATE => {
             if let Some(st) = TradingState::from_u8(rec.flags) {
@@ -255,25 +273,9 @@ pub fn step_record(state: &mut ReplayState, rec: &EventRecord, stats: &mut RunSt
             }
         },
         tag::SPLIT_PLAN_EMIT => {
-            let Some((_side, order_type, tif)) = decode_order_enums(rec) else {
+            let Some(req) = split_request(rec) else {
                 stats.denied += 1;
                 return StepDecision::simple(0, DENY_INVALID_RECORD, 7);
-            };
-            let req = SplitOrderReq {
-                total_qty: rec.qty,
-                qty_precision: rec.precision,
-                order_type,
-                tif,
-                max_child_qty: if rec.param1 == 0 {
-                    None
-                } else {
-                    Some(rec.param1)
-                },
-                display_qty: if rec.param2 == 0 {
-                    None
-                } else {
-                    Some(rec.param2)
-                },
             };
             match SplitPlan::new(&state.inst, &req)
                 .and_then(|plan| plan.emit_slices(&mut state.split_buf))
@@ -330,6 +332,7 @@ pub struct VerifySummary {
     pub decision_digest: [u8; 32],
     pub output_digest: [u8; 32],
     pub state_digest: [u8; 32],
+    pub step_acc: u64,
     pub expected_acc: u64,
 }
 
@@ -382,6 +385,7 @@ pub fn run_verify(header: StreamHeader, records: &[EventRecord]) -> Result<Verif
         decision_digest: dec_hasher.finalize().into(),
         output_digest: out_hasher.finalize().into(),
         state_digest: st_hasher.finalize().into(),
+        step_acc: acc,
         expected_acc: final_acc,
     })
 }

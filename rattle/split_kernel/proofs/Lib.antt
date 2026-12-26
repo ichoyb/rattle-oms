@@ -1,0 +1,203 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.split_kernel.crate.needs as needs
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from std.Logic use inl, inr
+from Prim.Native.Nat use suc, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Nat use
+  div-add-mod', div-mul-le_self, dvd-sub, dvd-mul_right_of_dvd, mod-eq-zero_of_dvd,
+  dvd_of_mod-eq-zero, mod-lt, mul-le-mul_right, le_of_mul-le-mul_right, mul-mod_left
+from native.List use
+  length, take, drop, set, length-set, take-suc, get_or-set_same, take-set_of_le,
+  drop-set_of_lt, drop-drop
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use subst, ap, sym, ◌≡◌
+from Rattle.split_kernel.specs.Split use sum, legal, follows, front, split_bounds_ok
+
+-- A positive aligned cap and a feasible number of minimum units give all plan fields.
+plan_valid : (total inc cap upper n units : ℕ) →
+  ¬ (inc ≡ 0) → ¬ (total ≡ 0) → total % inc ≡ 0 →
+  upper ≡ cap - cap % inc → ¬ (upper ≡ 0) →
+  n ≡ (total - 1) / upper + 1 → n ≤ 4096 →
+  1 ≤ units → units ≤ (total / inc) / n →
+  split_bounds_ok total inc (units * inc) upper (n - 1 + 1)
+plan_valid total inc cap upper n units step pos aligned rounded usable count limit floor fits =
+  let size : n - 1 + 1 ≡ n = omega in
+  let room : units * n ≤ total / inc =
+        omega (mul-le-mul_right n fits, div-mul-le_self (total / inc) n) in
+  let lo : units * inc * n ≤ total =
+        omega (mul-le-mul_right inc room, div-mul-le_self total inc) in
+  let q = (total - 1) / upper in
+  let prev : n - 1 ≡ q = omega in
+  let upper_lim : upper * n ≡ upper * (q + 1) = ap (λ x. upper * x) count in
+  let hi : total ≤ upper * n =
+        omega (div-add-mod' (total - 1) upper, mod-lt (total - 1) {m = upper} omega) in
+  let ordered : units * inc ≤ upper =
+        le_of_mul-le-mul_right {m = units * inc} {n = upper} {k = n} omega omega in
+  let rounded_mul : upper ≡ cap / inc * inc = omega (div-add-mod' cap inc) in
+  let valid : split_bounds_ok total inc (units * inc) upper n =
+        (omega, omega, limit, omega (mul-le-mul_right inc floor), ordered,
+         aligned, mul-mod_left units inc, cc (mul-mod_left (cap / inc) inc),
+         lo, omega (ap (λ x. x * upper) prev, div-mul-le_self (total - 1) upper), hi) in
+  subst (split_bounds_ok total inc (units * inc) upper) (sym size) valid
+
+-- An in-bounds write extends the prefix by one and leaves the following suffix alone.
+write_prefix : (xs : List ℕ) (i x : ℕ) → i < length xs →
+  take (i + 1) (set xs i x) ≡ take i xs ++ (x ∷ [])
+write_prefix xs i x bound =
+  let len = length-set xs i x in
+  let next : i + 1 ≡ suc i = omega in
+  cc (take-suc (set xs i x) i x omega, take-set_of_le i xs i x omega, get_or-set_same xs i x x bound)
+
+write_suffix : (xs orig : List ℕ) (i x : ℕ) → drop i xs ≡ drop i orig →
+  drop (i + 1) (set xs i x) ≡ drop (i + 1) orig
+write_suffix xs orig i x suffix =
+  cc (drop-set_of_lt (i + 1) xs i x omega, drop-drop 1 i xs, drop-drop 1 i orig,
+      ap (drop 1) suffix)
+
+push_sum : (xs : List ℕ) (x : ℕ) → sum (xs ++ (x ∷ [])) ≡ sum xs + x
+push_sum [] x = omega
+push_sum (y ∷ ys) x = omega (push_sum ys x)
+
+push_legal : (inc low high : ℕ) (xs : List ℕ) (x : ℕ) →
+  legal inc low high xs → low ≤ x → x ≤ high → x % inc ≡ 0 →
+  legal inc low high (xs ++ (x ∷ []))
+push_legal inc low high [] x h lo hi aligned = (lo, hi, aligned, tt)
+push_legal inc low high (y ∷ ys) x h lo hi aligned =
+  (h.0, h.1, h.2, push_legal inc low high ys x h.3 lo hi aligned)
+
+push_greedy : (low high total count : ℕ) (xs : List ℕ) (r k x : ℕ) →
+  follows low high total count xs r (k + 1) → x ≡ front low high r (k + 1) →
+  follows low high total count (xs ++ (x ∷ [])) (r - x) k
+push_greedy low high total count [] r k x h hit = (omega h.1, cc (h.0, h.1), (omega h.0, omega h.1))
+push_greedy low high total count (y ∷ ys) r k x h hit =
+  (h.0, h.1, push_greedy low high (total - y) (count - 1) ys r k x h.2 hit)
+
+-- The same prefix invariant works for each loop iteration and the final write.
+abbrev state : (inc low high total count : ℕ) (orig xs : List ℕ) (i r left : ℕ) → Type 0
+state inc low high total count orig xs i r left =
+  (i + left ≡ count) × (length xs ≡ length orig) × (drop i xs ≡ drop i orig)
+  × (low * left ≤ r) × (r ≤ high * left) × (r % inc ≡ 0)
+  × (sum (take i xs) + r ≡ total) × legal inc low high (take i xs)
+  × follows low high total count (take i xs) r left
+
+advance : (inc low high total count : ℕ) (orig xs : List ℕ) (i r k x : ℕ) →
+  split_bounds_ok total inc low high count → count ≤ length orig →
+  state inc low high total count orig xs i r (k + 1) → x ≡ front low high r (k + 1) →
+  state inc low high total count orig (set xs i x) (i + 1) (r - x) k
+advance inc low high total count orig xs i r k x plan enough h hit =
+  let pre = write_prefix xs i x (omega (h.0, h.1)) in
+  let reserved = dvd-mul_right_of_dvd inc (dvd_of_mod-eq-zero inc plan.6) (k + 1 - 1) in
+  let available = mod-eq-zero_of_dvd inc (dvd-sub inc (dvd_of_mod-eq-zero inc h.5) reserved) in
+  let aligned : x % inc ≡ 0 = grind (plan.7, available) in
+  let rem = dvd-sub inc (dvd_of_mod-eq-zero inc h.5) (dvd_of_mod-eq-zero inc aligned) in
+  let safe : x ≤ r = grind in
+  let bounds : low ≤ x = grind (plan.4, h.3) in
+  (omega h.0, cc (h.1, length-set xs i x), write_suffix xs orig i x h.2,
+   grind h.3, grind h.4, mod-eq-zero_of_dvd inc rem,
+   omega (ap sum pre, push_sum (take i xs) x, h.6),
+   subst (legal inc low high) (sym pre)
+     (push_legal inc low high (take i xs) x h.7 bounds grind aligned),
+   subst (λ ys. follows low high total count ys (r - x) k) (sym pre)
+     (push_greedy low high total count (take i xs) r k x h.8 hit))
+
+transport : (inc low high total count : ℕ) (orig xs : List ℕ) (i r k j s l : ℕ) →
+  state inc low high total count orig xs i r k → j ≡ i → s ≡ r → l ≡ k →
+  state inc low high total count orig xs j s l
+transport inc low high total count orig xs i r k j s l h idx rem left =
+  let inv = state inc low high total count orig xs in
+  subst (inv j s) (sym left)
+    (subst (λ n. inv j n k) (sym rem) (subst (λ n. inv n r k) (sym idx) h))
+
+finish : (inc low high total count : ℕ) (orig xs out : List ℕ) (i r k : ℕ) →
+  split_bounds_ok total inc low high count → count ≤ length orig →
+  state inc low high total count orig xs i r (k + 1) →
+  out ≡ set xs i r → k < 1 →
+  state inc low high total count orig out count 0 0
+finish inc low high total count orig xs out i r k plan enough h written done =
+  let one : k + 1 ≡ 1 = omega in
+  let hit : r ≡ front low high r (k + 1) = grind (h.4, ap (λ n. high * n) one) in
+  let next = advance inc low high total count orig xs i r k r plan enough h hit in
+  let same : i + 1 ≡ count = omega h.0 in
+  let empty : r - r ≡ 0 = omega in
+  let zero_left : k ≡ 0 = omega in
+  subst (λ ys. state inc low high total count orig ys count 0 0) (sym written)
+    (transport inc low high total count orig (set xs i r) (i + 1) (r - r) k count 0 0
+      next (sym same) (sym empty) (sym zero_left))
+
+pub impl-SplitPlan-new-invariant_of-result {𝓁} : needs.impl-SplitPlan-new-invariant_of-result-goal {𝓁}
+impl-SplitPlan-new-invariant_of-result known =
+  record {
+    valid_bounds = plan_valid known.args.req.now.total_qty known.args.req.now.size_increment
+      known.match.cap known.upper.result known.count.result known.if-floor-eq0.lower_units
+      known.if-inc-eq0.is known.if-total-eq0.is known.if-total-ne0.is known.upper.is
+      known.if-upper-eq0.is known.count.is known.if-count.is
+      (elim known.if-floor-eq0.branch [
+        inl way ↦ omega way.lower_units-is
+      | inr way ↦ omega (way.lower_units-is, way.lower_units.is)
+      ]) known.if-lower_units-total.is;
+  }
+
+pub impl-SplitPlan-emit_slices-loop-rem_after-preserved {𝓁} :
+  needs.impl-SplitPlan-emit_slices-loop-rem_after-preserved-goal {𝓁}
+impl-SplitPlan-emit_slices-loop-rem_after-preserved known =
+  let p = known.args.self.now in
+  let s = known.loop-rem_after in
+  let x = known.if-max_raw-avail.slice in
+  let hit : x ≡ front p.min_raw p.max_raw s.remaining (s.rem_after + 1) =
+        elim known.if-max_raw-avail.branch [
+          inl way ↦ grind (way.if-max_raw-avail.is, way.slice-is, known.avail.is, known.reserved.is)
+        | inr way ↦ grind (way.if-max_raw-avail.is, way.slice-is, known.avail.is, known.reserved.is)
+        ] in
+  let next = advance p.size_increment p.min_raw p.max_raw p.total_qty (p.children + 1)
+        known.args.out.old s.out s.idx s.remaining s.rem_after x
+        known.ranges.self-invariant.valid_bounds known.requires s.invariant hit in
+  transport p.size_increment p.min_raw p.max_raw p.total_qty (p.children + 1)
+    known.args.out.old (set s.out s.idx x) (s.idx + 1) (s.remaining - x) s.rem_after
+    known.idx.result known.remaining.result (known.rem_after.result + 1)
+    next known.idx.is known.remaining.is (omega (known.rem_after.is, known.loop-rem_after-test.is))
+
+pub impl-SplitPlan-emit_slices-returns-clause-frame {𝓁} :
+  needs.impl-SplitPlan-emit_slices-returns-clause-frame-goal {𝓁}
+impl-SplitPlan-emit_slices-returns-clause-frame known =
+  let p = known.args.self.now in
+  let s = known.loop-rem_after in
+  let done = finish p.size_increment p.min_raw p.max_raw p.total_qty (p.children + 1)
+        known.args.out.old s.out known.args.out.new s.idx s.remaining s.rem_after
+        known.ranges.self-invariant.valid_bounds known.requires s.invariant
+        known.end-out known.loop-rem_after-test.is in
+  done.2
+
+pub impl-SplitPlan-emit_slices-returns-clause-conservation {𝓁} :
+  needs.impl-SplitPlan-emit_slices-returns-clause-conservation-goal {𝓁}
+impl-SplitPlan-emit_slices-returns-clause-conservation known =
+  let p = known.args.self.now in
+  let s = known.loop-rem_after in
+  let done = finish p.size_increment p.min_raw p.max_raw p.total_qty (p.children + 1)
+        known.args.out.old s.out known.args.out.new s.idx s.remaining s.rem_after
+        known.ranges.self-invariant.valid_bounds known.requires s.invariant
+        known.end-out known.loop-rem_after-test.is in
+  omega done.6
+
+pub impl-SplitPlan-emit_slices-returns-clause-sizes {𝓁} :
+  needs.impl-SplitPlan-emit_slices-returns-clause-sizes-goal {𝓁}
+impl-SplitPlan-emit_slices-returns-clause-sizes known =
+  let p = known.args.self.now in
+  let s = known.loop-rem_after in
+  let done = finish p.size_increment p.min_raw p.max_raw p.total_qty (p.children + 1)
+        known.args.out.old s.out known.args.out.new s.idx s.remaining s.rem_after
+        known.ranges.self-invariant.valid_bounds known.requires s.invariant
+        known.end-out known.loop-rem_after-test.is in
+  done.7
+
+pub impl-SplitPlan-emit_slices-returns-clause-priority {𝓁} :
+  needs.impl-SplitPlan-emit_slices-returns-clause-priority-goal {𝓁}
+impl-SplitPlan-emit_slices-returns-clause-priority known =
+  let p = known.args.self.now in
+  let s = known.loop-rem_after in
+  let done = finish p.size_increment p.min_raw p.max_raw p.total_qty (p.children + 1)
+        known.args.out.old s.out known.args.out.new s.idx s.remaining s.rem_after
+        known.ranges.self-invariant.valid_bounds known.requires s.invariant
+        known.end-out known.loop-rem_after-test.is in
+  done.8

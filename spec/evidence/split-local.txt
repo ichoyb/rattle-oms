@@ -1,0 +1,55 @@
+$ set -e
+$ date -u +%FT%TZ
+$ uname -sm
+$ printf 'Base commit (local changes included)\n'
+$ git rev-parse HEAD
+$ shasum -a 256 scripts/verify_split.sh reference/split.py reference/verify_split.py tests/vectors/split.tsv rust/oms-cli/examples/split_probe.rs rust/oms-core/src/{split,types,indexing}.rs
+$ CARGO_HOME="$(mktemp -d)" ./scripts/verify_split.sh
+
+2026-12-25T03:22:32Z
+Darwin arm64
+Base commit (local changes included)
+315a0abf9550873f03bafc7f97b77add017b9090
+e21bf14a207f5057204c04aec682f89715d6daf614ba723af5aa44a9b8aeed6c  scripts/verify_split.sh
+882438708753a73fe3066615c46c8ad1ba45947bac84fe4ef4e50b3cd4364fb0  reference/split.py
+1a413d0a2b8067391ad832278e394470ac24b24344360fb7bfe86414523dcd0e  reference/verify_split.py
+d7dd99a20bd43abf4b93b322793e6a58393b646b055622b90f4ad71cb577b31f  tests/vectors/split.tsv
+0a1625b3b2077be1cf56c52bd7b0d1ae490722f6cc8c3ca057492f254755b06a  rust/oms-cli/examples/split_probe.rs
+abdc6158300d70aa5f0103fed1997cf11e427889b3cd81049d5b4215c15e006e  rust/oms-core/src/split.rs
+bb943340f1ee26ad40938e510f6e4554e9724b5e27218f0490a2cd8e005c7a8c  rust/oms-core/src/types.rs
+4007e476fb2634c03363aa3a2a48d7a60cd5cb3fec36a9184bfe58721ba48694  rust/oms-core/src/indexing.rs
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+Python 3.9.6
+Independent oracle: 25 boundary cases, 756 exhaustive cases, 20000 sampled (seed 357829462356)
+Expected: 10669 plans and 10112 denials
+
+running 6 tests
+test split::tests::count_alone_misses_one_extra_lot ... ok
+test split::tests::denies_above_4096_slices ... ok
+test split::tests::denies_fok_when_multi_slice_and_allows_single_slice_fok ... ok
+test split::tests::randomized_conservation_and_bounds_property ... ok
+test split::tests::reduces_earlier_slices_to_preserve_final_minimum ... ok
+test split::tests::three_slice_output_matches_exhaustive_greedy_choice ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+
+safe: 20781 exact matches
+
+running 6 tests
+test split::tests::count_alone_misses_one_extra_lot ... ok
+test split::tests::denies_above_4096_slices ... ok
+test split::tests::denies_fok_when_multi_slice_and_allows_single_slice_fok ... ok
+test split::tests::randomized_conservation_and_bounds_property ... ok
+test split::tests::reduces_earlier_slices_to_preserve_final_minimum ... ok
+test split::tests::three_slice_output_matches_exhaustive_greedy_choice ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+
+unsafe-unchecked: 20781 exact matches
+Detected sum: ten expected [OK 4 3 3] observed [OK 4 4 3]
+Detected minimum: ten expected [OK 4 3 3] observed [OK 4 4 2]
+Detected order: ten expected [OK 4 3 3] observed [OK 3 4 3]
+Detected frame: ten expected [OK 4 3 3] observed [FAULT tail]
+Detected fok: fok_multiple expected [ERR FokCannotSplit] observed [OK 4 3 3]
+Rust SPLIT checks passed. Upstream and Rattle checks were not run.
+[exit 0]

@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "split_kernel",
+    root = "//:src/split.rt",
+    srcs = ["//:src/split.rt"],
+    specs = ["specs/Lib.antt", "//:specs/Split.antt"],
+    proved = True,
+    visibility = ["//split_replay:__pkg__"],
+    deps = ["@rattle//library/std"],
+)

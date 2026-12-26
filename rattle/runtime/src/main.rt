@@ -1,0 +1,93 @@
+//! Test-only raw-request transport. It does not parse ROMS0001.
+mod split;
+
+use split::{SplitError, SplitPlan, SplitRequest};
+use std::io::{Read, Write};
+
+#[unconfined]
+fn read_word() -> u64 {
+    let mut bytes = [0u8; 8];
+    std::io::stdin().read_exact(&mut bytes).unwrap();
+    u64::from_le_bytes(bytes)
+}
+
+fn code(error: SplitError) -> u64 {
+    match error {
+        SplitError::InvalidConfig => 1,
+        SplitError::InvalidQuantityPrecision => 7,
+        SplitError::QuantityNotPositive => 8,
+        SplitError::QuantityNotMultipleOfIncrement => 9,
+        SplitError::QuantityBelowMinimum => 10,
+        SplitError::InvalidScheduleParams => 23,
+        SplitError::FokCannotSplit => 24,
+        SplitError::ExceedsMaxSlices => 25,
+        SplitError::CannotSatisfyMinQty => 26,
+        SplitError::OutputBufferTooSmall => 29,
+    }
+}
+
+#[unconfined]
+fn read_request() -> SplitRequest {
+    let total_qty = read_word();
+    let size_increment = read_word();
+    let min_qty = read_word();
+    let maximum = read_word();
+    let cap = read_word();
+    let display_qty = read_word();
+    let size_precision = read_word();
+    let qty_precision = read_word();
+    let kind = read_word();
+    let tif = read_word();
+    let flags = read_word();
+    assert!(size_precision <= 255 && qty_precision <= 255 && kind <= 1 && tif <= 2 && flags <= 3);
+    SplitRequest {
+        total_qty, size_increment, min_qty, display_qty,
+        max_qty: if flags & 1 != 0 { Some(maximum) } else { None },
+        max_child_qty: if flags & 2 != 0 { Some(cap) } else { None },
+        size_precision: size_precision as u8,
+        qty_precision: qty_precision as u8,
+        fok: tif == 2,
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut sink = std::io::BufWriter::new(std::io::stdout());
+    let mut cases = read_word();
+    while cases > 0 {
+        let request = read_request();
+        match SplitPlan::new(&request) {
+            Err(deny) => sink.write_all(&code(deny).to_le_bytes()).unwrap(),
+            Ok(plan) => {
+                let n = plan.total_slices();
+                assert!(n >= 1 && n <= 4096);
+                let mut out = [0u64; 4098];
+                let short = plan.try_emit_slices(&mut out[..n - 1]);
+                match short {
+                    Err(SplitError::OutputBufferTooSmall) => {},
+                    _ => panic!(),
+                }
+                let mut j = 0usize;
+                while j < n {
+                    assert!(out[j] == 0);
+                    j += 1;
+                }
+                out[n + 1] = 18446744073709551615;
+                let written = match plan.try_emit_slices(&mut out) {
+                    Ok(count) => count,
+                    Err(_) => panic!(),
+                };
+                assert!(written == n);
+                sink.write_all(&0u64.to_le_bytes()).unwrap();
+                sink.write_all(&(written as u64).to_le_bytes()).unwrap();
+                let mut i = 0usize;
+                while i < n + 2 {
+                    sink.write_all(&out[i].to_le_bytes()).unwrap();
+                    i += 1;
+                }
+            },
+        }
+        cases -= 1;
+    }
+    sink.flush().unwrap();
+}

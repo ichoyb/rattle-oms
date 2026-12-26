@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# Keep the three-slice experiment independent of the draft OMS library.
+rattle_binary(
+    name = "split3",
+    proved = True,
+    fallback = False,
+    deps = ["@rattle//library/std"],
+)

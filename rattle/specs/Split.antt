@@ -1,0 +1,41 @@
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+
+-- Plan feasibility and alignment only. The predicate has no emitted quantities.
+-- `(count - 1) * max_raw < total_qty <= count * max_raw` uniquely pins `count == ceil(total / max)`.
+abbrev pub split_bounds_ok : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+split_bounds_ok total_qty inc min_raw max_raw count =
+  (1 ≤ inc)
+  × (1 ≤ count) × (count ≤ 4096)
+  × (inc ≤ min_raw) × (min_raw ≤ max_raw)
+  × (total_qty % inc ≡ 0) × (min_raw % inc ≡ 0) × (max_raw % inc ≡ 0)
+  × (min_raw * count ≤ total_qty)
+  × ((count - 1) * max_raw < total_qty)
+  × (total_qty ≤ max_raw * count)
+
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ xs) = x + sum xs
+
+abbrev pub legal : ℕ → ℕ → ℕ → List ℕ → Type 0
+legal inc low high [] = Unit {0}
+legal inc low high (x ∷ xs) =
+  (low ≤ x) × (x ≤ high) × (x % inc ≡ 0) × legal inc low high xs
+
+abbrev pub front : ℕ → ℕ → ℕ → ℕ → ℕ
+front low high total count =
+  let available = total - low * (count - 1) in
+  cond (leb high available) high available
+
+-- Consume a prefix and describe how much is left to emit.
+abbrev pub follows : ℕ → ℕ → ℕ → ℕ → List ℕ → ℕ → ℕ → Type 0
+follows low high total count [] remaining left = (total ≡ remaining) × (count ≡ left)
+follows low high total count (x ∷ xs) remaining left =
+  (1 ≤ count) × (x ≡ front low high total count)
+  × follows low high (total - x) (count - 1) xs remaining left
+
+abbrev pub greedy : ℕ → ℕ → ℕ → ℕ → List ℕ → Type 0
+greedy low high total count xs = follows low high total count xs 0 0

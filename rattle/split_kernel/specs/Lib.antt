@@ -1,0 +1,45 @@
+pub use Rattle.split_kernel.specs.Split as Split
+pub mod Split
+
+from RattleGenerated.Prelude use
+  Bool, Err, None, Ok, Option, Result, Some, cond, eqb, false, ltb, max, min, not, ℕ,
+  ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌≡◌, ◌&&◌, ◌||◌
+from Rattle.split_kernel.types use
+  SplitRequest, SplitPlan, SplitError, InvalidConfig, InvalidQuantityPrecision,
+  QuantityNotPositive, QuantityNotMultipleOfIncrement, QuantityBelowMinimum,
+  InvalidScheduleParams, FokCannotSplit, ExceedsMaxSlices, CannotSatisfyMinQty
+
+abbrev pub invalid : ℕ → Option ℕ → Bool
+invalid low None = false
+invalid low (Some high) = ltb high low
+
+abbrev pub cap : ℕ → Option ℕ → Option ℕ → ℕ
+cap total None None = total
+cap total (Some a) None = a
+cap total None (Some b) = b
+cap total (Some a) (Some b) = min a b
+
+-- The result is fully determined by the input, including precedence of simultaneous failures.
+abbrev pub expected : SplitRequest → Result SplitPlan SplitError
+expected req =
+  let inc = req.size_increment in
+  let total = req.total_qty in
+  let raw = cap total req.max_qty req.max_child_qty in
+  let upper = raw - raw % inc in
+  let children = (total - 1) / upper in
+  let floor = max req.min_qty req.display_qty in
+  let units = cond (eqb floor 0) 1 ((floor - 1) / inc + 1) in
+  cond (eqb inc 0 || invalid req.min_qty req.max_qty) (Err InvalidConfig)
+  (cond (ltb req.size_precision req.qty_precision) (Err InvalidQuantityPrecision)
+  (cond (eqb total 0) (Err QuantityNotPositive)
+  (cond (not (eqb (total % inc) 0)) (Err QuantityNotMultipleOfIncrement)
+    (cond (ltb total req.min_qty) (Err QuantityBelowMinimum)
+    (cond (eqb upper 0) (Err InvalidScheduleParams)
+    (cond (ltb 0 children && req.fok) (Err FokCannotSplit)
+    (cond (ltb 4096 (children + 1)) (Err ExceedsMaxSlices)
+    (cond (ltb ((total / inc) / (children + 1)) units) (Err CannotSatisfyMinQty)
+       (Ok (record { total_qty = total; size_increment = inc; min_raw = units * inc;
+                     max_raw = upper; children = children; }))))))))))
+
+abbrev pub decision : SplitRequest → Result SplitPlan SplitError → Type 0
+decision req result = result ≡ expected req

@@ -1,0 +1,24 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.split_kernel.crate.given use impl-SplitPlan-emit_slices-given
+from Rattle.split_kernel.specs.Split use follows, legal, sum
+from RattleGenerated.Prelude use drop, length, take, ◌%◌, ◌*◌, ◌+◌, ◌≡◌, ◌≤◌
+
+abbrev pub impl-SplitPlan-emit_slices {𝓁} : impl-SplitPlan-emit_slices-given {𝓁, _}
+impl-SplitPlan-emit_slices = record {
+  loop-rem_after = λ now.
+    let p = now.args.self.now in
+    let prefix = take now.idx now.out.old in
+    let left = now.rem_after + 1 in
+    (now.idx + left ≡ p.children + 1)
+    × (length now.out.old ≡ length now.args.out.old)
+    × (drop now.idx now.out.old ≡ drop now.idx now.args.out.old)
+    × (p.min_raw * left ≤ now.remaining)
+    × (now.remaining ≤ p.max_raw * left)
+    × (now.remaining % p.size_increment ≡ 0)
+    × (sum prefix + now.remaining ≡ p.total_qty)
+    × legal p.size_increment p.min_raw p.max_raw prefix
+    × follows p.min_raw p.max_raw p.total_qty (p.children + 1) prefix now.remaining left;
+  loop-rem_after-measure = λ now. now.rem_after;
+}

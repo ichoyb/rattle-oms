@@ -1,5 +1,7 @@
 load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
 
+exports_files(["src/split.rt", "specs/Split.antt"])
+
 # Day-0 Rattle library skeleton (not yet compiled/proved; requires Linux x86-64-v3).
 rattle_library(
     name = "oms_kernel",

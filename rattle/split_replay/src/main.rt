@@ -1,0 +1,173 @@
+//! ROMS0001 Slicing, tag 13 only. Parsing, trace I/O and timing are outside the kernel proof.
+
+use split_kernel::{SplitError, SplitPlan, SplitRequest};
+use std::io::{self, Read, Write};
+use std::time::Instant;
+
+fn code(error: SplitError) -> u64 {
+    match error {
+        SplitError::InvalidConfig => 1,
+        SplitError::InvalidQuantityPrecision => 7,
+        SplitError::QuantityNotPositive => 8,
+        SplitError::QuantityNotMultipleOfIncrement => 9,
+        SplitError::QuantityBelowMinimum => 10,
+        SplitError::InvalidScheduleParams => 23,
+        SplitError::FokCannotSplit => 24,
+        SplitError::ExceedsMaxSlices => 25,
+        SplitError::CannotSatisfyMinQty => 26,
+        SplitError::OutputBufferTooSmall => 29,
+    }
+}
+
+fn mix(acc: u64, word: u64) -> u64 {
+    acc.wrapping_add(word).wrapping_mul(0x9E37_79B9_7F4A_7C15u64).rotate_left(27)
+}
+
+#[unconfined]
+fn reject(reason: &str) -> ! {
+    eprintln!("invalid SPLIT input: {reason}");
+    std::process::exit(2)
+}
+
+#[unconfined]
+fn word(data: &[u8], start: usize) -> u64 {
+    if start > data.len() || data.len() - start < 8 {
+        reject("truncated word");
+    }
+    let mut bytes = [0u8; 8];
+    bytes.copy_from_slice(&data[start..start + 8]);
+    u64::from_le_bytes(bytes)
+}
+
+#[unconfined]
+fn decode(data: &[u8]) -> Vec<SplitRequest> {
+    if data.len() < 32 {
+        reject("short header");
+    }
+    if &data[..8] != b"ROMS0001" {
+        reject("bad magic");
+    }
+    if data[8] != 2 {
+        reject("unsupported stream kind");
+    }
+    if data[9] != 0 || data[10] != 0 || data[11] != 0 {
+        reject("reserved header");
+    }
+    let count = (data.len() - 32) / 64;
+    if (data.len() - 32) % 64 != 0 || word(data, 20) != count as u64 {
+        reject("bad length");
+    }
+    if count == 0 {
+        reject("empty stream");
+    }
+    let mut requests = Vec::with_capacity(count);
+    let mut last = 0u64;
+    let mut i = 0usize;
+    while i < count {
+        let at = 32 + i * 64;
+        if data[at] != 13 {
+            reject("unsupported tag");
+        }
+        if data[at + 1] > 1 || data[at + 2] > 1 || data[at + 3] > 2 {
+            reject("invalid enum");
+        }
+        if data[at + 6] != 0 || data[at + 7] != 0 {
+            reject("reserved record");
+        }
+        let ts = word(data, at + 16);
+        if ts < last {
+            reject("timestamp decreased");
+        }
+        last = ts;
+        let cap = word(data, at + 40);
+        requests.push(SplitRequest {
+            total_qty: word(data, at + 24),
+            size_increment: 1,
+            min_qty: 1,
+            max_qty: Some(1000),
+            max_child_qty: if cap == 0 { None } else { Some(cap) },
+            display_qty: word(data, at + 48),
+            size_precision: 0,
+            qty_precision: data[at + 5],
+            fok: data[at + 3] == 2,
+        });
+        i += 1;
+    }
+    requests
+}
+
+#[unconfined]
+fn step(req: &SplitRequest, i: usize, out: &mut [u64], mut acc: u64) -> (u64, u64, u64, u64, usize) {
+    let (decision, a, b, n) = match SplitPlan::new(req) {
+        Err(error) => (0u64, code(error), 0u64, 0usize),
+        Ok(plan) => {
+            let count = match plan.try_emit_slices(out) {
+                Ok(k) => k,
+                Err(_) => panic!("unexpected capacity error"),
+            };
+            (1u64, count as u64, req.total_qty, count)
+        },
+    };
+    let kind = if n == 0 { 0u64 } else { 2u64 };
+    acc = mix(acc, i as u64);
+    acc = mix(acc, (13u64 << 8) | kind);
+    acc = mix(mix(mix(mix(acc, decision), a), b), 0);
+    let mut j = 0usize;
+    while j < n {
+        acc = mix(acc, out[j]);
+        j += 1;
+    }
+    (acc, decision, a, b, n)
+}
+
+#[unconfined]
+fn main() {
+    let mut input = Vec::new();
+    io::stdin().read_to_end(&mut input).unwrap();
+    let requests = decode(&input);
+    let mut args = std::env::args().skip(1);
+    let rounds: usize = match args.next() {
+        None => 0,
+        Some(value) => {
+            let n: usize = value.parse().unwrap();
+            assert!(n > 0 && n <= 10000 && args.next().is_none());
+            n
+        },
+    };
+    let mut out = [0u64; 4096];
+    if rounds == 0 {
+        let mut sink = io::BufWriter::new(io::stdout());
+        let mut acc = 0u64;
+        let mut i = 0usize;
+        while i < requests.len() {
+            let (next, decision, a, b, n) = step(&requests[i], i, &mut out, acc);
+            assert!(n <= out.len());
+            acc = next;
+            sink.write_all(&decision.to_le_bytes()).unwrap();
+            sink.write_all(&a.to_le_bytes()).unwrap();
+            sink.write_all(&b.to_le_bytes()).unwrap();
+            let mut j = 0usize;
+            while j < n {
+                sink.write_all(&out[j].to_le_bytes()).unwrap();
+                j += 1;
+            }
+            i += 1;
+        }
+        sink.write_all(&acc.to_le_bytes()).unwrap();
+        sink.flush().unwrap();
+        return;
+    }
+    let mut run = 0usize;
+    while run <= rounds {
+        let mut acc = 0u64;
+        let mut i = 0usize;
+        let start = Instant::now();
+        while i < requests.len() {
+            acc = step(&requests[i], i, &mut out, acc).0;
+            i += 1;
+        }
+        let elapsed = start.elapsed();
+        println!("{} {} {}", run, acc, elapsed.as_nanos());
+        run += 1;
+    }
+}

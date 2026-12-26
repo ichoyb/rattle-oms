@@ -1,0 +1,285 @@
+SPLIT local acceptance before a native experiment
+================================================
+
+Local tree based on 315a0abf9550873f03bafc7f97b77add017b9090 with working-tree changes.
+See split-ready.sha256 for the 66 input hashes. The aggregate gate checks the
+same manifest again after the build. Commands run from the project root.
+
+Scope
+-----
+A1 checks the quantity-only contract and simultaneous-error vectors.
+A2 checks two local Rust variants, standalone arithmetic, pinned upstream
+and --unproved runtime observations. A3 and A4 use actual Rattle theorems,
+typing checks, binary/verdict comparisons and deliberately faulty packages.
+A5 compares SPLIT-only ROMS0001 traces and digests, including malformed inputs.
+A6 and A7 cover offline preflight, smoke checks and clean-source reproduction.
+
+The compiler is the unofficial Abreto prebuilt listed in SPLIT_REPRODUCTION.md.
+The Docker VM setting was 16 GiB, with a 13 GiB build container. The host
+emulates Linux x86-64. Timing samples are only smoke checks. Rattle's unconfined
+driver has no parser, clock or I/O correctness theorem. The Rust variants
+alone compare the full final state. No instance was provisioned and no trading account was used.
+
+Rehearsal
+---------
+The local tree was copied from files returned by git ls-files, including the
+new non-ignored files. No previous project build directory or .git was copied.
+Only the public upstream source, toolchain, Cargo and Bazel caches were reused.
+A clean source copy can still hit Bazel's action cache. The final application
+build and the subsequent cached checks are recorded separately. Excerpts
+remove repeated progress and temporary host paths. Random test package names
+are from this run. Negative tests must fail on the named goals.
+
+$ set -euo pipefail
+$ fresh=$(mktemp -d)
+$ git ls-files -co --exclude-standard -z | tar --null -T - -cf - | tar -C "$fresh" -xf -
+$ mkdir -p "$fresh/target/split-proof-16"
+$ ln -s "$PWD/target/split-tools" "$fresh/target/split-tools"
+$ ln -s "$PWD/target/upstream" "$fresh/target/upstream"
+$ ln -s "$PWD/target/split-proof-16/upstream" "$fresh/target/split-proof-16/upstream"
+$ cd "$fresh"
+$ ./scripts/verify_split_ready.sh
+2026-12-26T06:48:32Z
+$ python3 -B -u reference/preflight_split.py
+Source manifest SHA256 29230ab75a4d5a00e4be40a4afebcfe6d046549f3235a6b685effaeef9201752
+Host Darwin arm64 Python 3.9.6 free_disk_bytes 539987705856
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo 1.99.1 (5f94df478 2026-08-27)
+Docker version 29.6.1, build 8900f1d
+Rattle 3237c1496bb7566637d2bacf51c67d8c984d4e56, unofficial Abreto prebuilt
+4e5d430bc3da0ac290af65d97899923e08cb2941e95258d198666c8b752446f0 target/split-tools/downloads/rattle-src.tar.gz
+5839afeabfed76712ef7ad3cb74ba0469b19f2681ea384dd570c9beedfcd43fc target/split-tools/downloads/compiler.tar.gz
+7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c target/split-tools/downloads/bazel-9.3.1-linux-x86_64
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0 target/split-proof-16/upstream/rattle/build/rattle
+3d00293faee8817744c4a83e73daf2c01646e1b562a913e0c9623bbff8c2bd32 target/split-proof-16/upstream/rattle/bazel/rules.bzl
+e7514236846537e0ae40e68319f4a3e354d32d89aa44e9daa4a555a1c1175090 target/upstream/bfa6e5455c894e4245c638418c55aa827bfc5635.tar.gz
+Standalone AnTT SHA256 a9aa68bd6bbfa69b5bb499f273e19397c75fe2c4dd290f8172ae914f177683d2
+Docker aarch64 CPUs=18 MemTotal=16745533440
+oms-split-bazel:bookworm sha256:0ab31df225ced664e3870326411809d194b34c7d5089d9a8844c3cbf9ac09c22
+Linux x86_64 with AVX2 exposed
+Python 3.13.18
+python@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7 sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
+Linux x86_64 with AVX2 exposed
+Python 3.13.18
+SPLIT preflight passed. This does not compile or check a theorem.
+exit 0
+$ ./scripts/verify_split.sh --all-local
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+Python 3.9.6
+Corpus SHA256: adeaff83072a2810704508baa440241ec383d2b06df775f0ac030f3454a20115
+Independent oracle: 37 boundary cases, 756 exhaustive cases, 20000 sampled (seed 357829462356)
+Expected: 10672 plans and 10121 denials
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+safe: 20793 exact matches
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+unsafe-unchecked: 20793 exact matches
+Detected sum: ten expected [OK 4 3 3] observed [OK 4 4 3]
+Detected minimum: ten expected [OK 4 3 3] observed [OK 4 4 2]
+Detected order: ten expected [OK 4 3 3] observed [OK 3 4 3]
+Detected frame: ten expected [OK 4 3 3] observed [FAULT tail]
+Detected fok: fok_multiple expected [ERR FokCannotSplit] observed [OK 4 3 3]
+Rust SPLIT checks passed (local kernel only).
+Standalone AnTT arithmetic only. Checker SHA256: a9aa68bd6bbfa69b5bb499f273e19397c75fe2c4dd290f8172ae914f177683d2
+7c2bd03e17015a357c0752e548763ba85aca956b759ee5b9dafe121044582795 rattle/specs/Split.antt
+5b569515aa0a75004633eb3e6c002d49d59d083ed5172c599db8cc235199e418 rattle/arithmetic/Lib.antt
+src/Lib.antt: 18 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt:35:11: TypeMismatch: in `example`: expected type `sum (4 ∷ 4 ∷ 3 ∷ []) ≡ 10`, but this has type `sum (4 ∷ 4 ∷ 3 ∷ []) ≡ sum (4 ∷ 4 ∷ 3 ∷ [])`
+  computed as far as they go, the two types are `Path ℕ 11 10` (expected) and `Path ℕ 11 11` (found)
+src/Lib.antt: 17 declaration(s) admitted, 1 rejected, 0 with holes
+Expected rejection confirmed (exit 1). No Rattle verdict tested.
+NautilusTrader bfa6e5455c894e4245c638418c55aa827bfc5635
+Archive SHA256: e7514236846537e0ae40e68319f4a3e354d32d89aa44e9daa4a555a1c1175090
+Corpus SHA256: 88cff82f9f04649f2a90f22de17b645f0ef3355ac2a1cebe03a7a02ca6565de9
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.07s
+ten: local [OK 4 3 3] upstream [OK 4 3 3]
+eleven: local [OK 4 4 3] upstream [OK 4 4 3]
+uncapped: local [OK 17] upstream [DENIED VALIDATION_FAILED: instrument has no maximum quantity, set max_child_qty]
+766 comparisons: 548 identical ordered plans, 217 shared denials (status only), 1 known difference (uncapped)
+Rattle --unproved, runtime comparison only. Image: python@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
+split3(10): 4 3 3
+Corpus SHA256: adeaff83072a2810704508baa440241ec383d2b06df775f0ac030f3454a20115
+20793 exact matches vs Python: 10672 plans, 521740 slices, 10121 denials, 10672 short-buffer and tail checks
+ten: OK 4 3 3, eleven: OK 4 4 3
+Detected sum: ten expected [OK 4 3 3] observed [OK 4 4 3]
+Detected minimum: ten expected [OK 4 3 3] observed [OK 4 4 2]
+Detected order: ten expected [OK 4 3 3] observed [OK 3 4 3]
+Detected frame: ten expected [OK 4 3 3] observed [FAULT tail]
+Detected fok: fok_multiple expected [ERR FokCannotSplit] observed [OK 4 3 3]
+All local SPLIT checks completed. No Rattle verdict requested.
+exit 0
+$ ./scripts/verify_split_replay.sh
+Generated 4108 tag-13 records, SHA256 b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab
+input_sha256=b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab records=4108 accepted=2491 denied=1617 slices_emitted=72363
+decision_digest=c1159b348084655be85e11e587d96788f4df990c0b6f454dea0d375869310a6a
+output_digest=e4c3f10766ed49d06795aa3cfd4117115cafdc7e5af4bc7a4b53293dc9440b3f
+step_acc=0x88e1464a197e3d1f
+rust-safe: verified both digests and step accumulator. Smoke OK, full Rust acc=0xcb80e0a9a3a3bd7f
+rust-unsafe-unchecked: verified both digests and step accumulator. Smoke OK, full Rust acc=0xcb80e0a9a3a3bd7f
+Rejected 14 malformed streams per binary. Smoke: 1 warmup + 3 repetitions.
+exit 0
+$ ./scripts/verify_rattle_docker.sh
+Linux x86_64
+7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c  /usr/local/bin/bazel
+b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab  /inputs/split.bin
+0d59a683bb1c5cfb341b491b200431c11e1093166c721ad30627a0b5aea3f2ed  MODULE.bazel
+d27c0baad0207070a6e24a86d7eca7ea514d02cc7938c37bd2981ca037b10665  MODULE.bazel.lock
+96527d90739ea9932e7ba6eb976e7daf91cc29ec9b9f7888d83eaa312d79ba69  split3/BUILD.bazel
+13539c714ce020f25ea51558ec4640915b3cb5e35fd32ec1b169ff65f77fe05a  split3/src/main.rt
+24e82b583806c68ea74ac941ecfc520565b0177c4fa8bf7edc2d8073eaa7659f  split3/proofs/Lib.antt
+a9bf1e9b7bc9066ae0493c4f43960d540bd9832583c58ccdc15fc103dc71aa75  src/split.rt
+7c2bd03e17015a357c0752e548763ba85aca956b759ee5b9dafe121044582795  specs/Split.antt
+e758385ea1f457d442b6631f910815415a8a84e0c51213fcc6eb8db8c9370dd2  split_kernel/BUILD.bazel
+c0dacfcf2767319e6cc88df89e3f133d4eea3f92d7168bc7f7270b36a250385d  split_kernel/specs/Lib.antt
+d793c53f97312c3fbdc6511aa2c67167481588b57e9b0f7460c89fd00e97d03d  split_kernel/proofs/Lib.antt
+988b6b1e5cfb08448e8e892db1061e13386ec3e4364ce7f0581495db26f357f7  split_kernel/proofs/Invariants.antt
+cd8ac574e65aa8cb2a54734235561739a36966458dffa915a5698f0d6b687795  split_replay/BUILD.bazel
+b5755c3c96d537d59eeae3a8fc568dfc67a65dbc4f9190cf0dfc426f05629b7c  split_replay/src/main.rt
+24e82b583806c68ea74ac941ecfc520565b0177c4fa8bf7edc2d8073eaa7659f  split_replay/proofs/Lib.antt
+0b437a75cb352ad5aa23fca7fb2cabe9312b6f54db37dd8a740fd79744448475  ../scripts/verify_rattle_proof.sh
+split3
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+INFO: Elapsed time: 25.197s, Critical Path: 7.87s
+INFO: 1 process: 58 action cache hit, 1 internal.
+INFO: Build completed successfully, 1 total action
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3.verdict
+5c47f50a93ba1b5cc5f5a9075d9959798cd3667cd481943850fdb87b8bffd6ee  bazel-bin/split3/split3.theorem
+split3(10): 4 3 3. Binary and verdict match. Scope: emit_three only.
+kernel
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+INFO: Elapsed time: 2.315s, Critical Path: 0.04s
+INFO: 1 process: 22 action cache hit, 1 internal.
+INFO: Build completed successfully, 1 total action
+c89434960b42318d2d8c25519430e1a1c32719f28130f7c7c9d9b05da81ad135  bazel-bin/split_kernel/split_kernel.theorem
+074cc925bff19a8bd4dde746cf78223aec35f642d68cc9914f98f837154229e7  bazel-bin/split_kernel/split_kernel.typing
+Library theorem and typing checked. No executable verdict requested.
+replay
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+INFO: Elapsed time: 0.689s, Critical Path: 0.03s
+INFO: 1 process: 9 action cache hit, 1 internal.
+INFO: Build completed successfully, 1 total action
+e7cdf4503da930969833272ae69d596edcf708d57dd22c41baff2986a8bdf5e7  bazel-bin/split_replay/split_replay
+e7cdf4503da930969833272ae69d596edcf708d57dd22c41baff2986a8bdf5e7  bazel-bin/split_replay/split_replay.verdict
+9b702c09be1fb2a58ece4067eca50d37125131e690eff6fa7bba71af6b331b8a  bazel-bin/split_replay/split_replay.theorem
+input_sha256=b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab records=4108 accepted=2491 denied=1617 slices_emitted=72363
+decision_digest=c1159b348084655be85e11e587d96788f4df990c0b6f454dea0d375869310a6a
+output_digest=e4c3f10766ed49d06795aa3cfd4117115cafdc7e5af4bc7a4b53293dc9440b3f
+step_acc=0x88e1464a197e3d1f
+Rattle: exact 677504-byte trace, both digests and all step accumulators match
+Rejected 14 malformed streams per binary. Smoke: 1 warmup + 3 repetitions.
+negative
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+870c6d69b39f7fa17e40019dec3fcf902e9fa400de1a698f5ee0f337902b7c1b  negative_x0gRrR/src/main.rt
+ERROR: /tree/rattle-oms/rattle/negative_x0gRrR/BUILD.bazel:4:14: Checking the theorem of //negative_x0gRrR:split3 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //negative_x0gRrR:split3) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name split3 --output bazel-out/k8-fastbuild/bin/negative_x0gRrR/split3.theorem --threads 12 --logic-hashes ... (remaining 107 arguments skipped)
+error: `emit_three` has goals that its tactic doesn't prove
+    goal returns, line 20 : ⟦result.first + result.second + result.last ≡ total⟧ where total = args.total, result = { first = if-available-lt4.first; second = if-total-eq10.value; last = remaining.result - if-available_second-lt4.second; }
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.split3.crate.contracts.emit_three-ensures-as-written {𝓁} record {} known.this-call known.args.total record {first = known.if-available-lt4.first; second = known.if-total-eq10.value; last = Prim.Native.Nat.◌-◌ known.remaining.result known.if-available_second-lt4.second}`
+      -- at `Prim.Native.Nat.◌-◌ known.remaining.result known.if-available_second-lt4.second` = `3`, `known.args.total` = `10`, `known.if-available-lt4.first` = `4`, `known.remaining.result` = `6`
+      -- `known.if-available_second-lt4.second` = `3`, `known.if-total-eq10.value` = `4`, `known.available_second.result` = `3`, `Prim.Native.Nat.◌-◌ known.remaining.result 3` = `3`, `Prim.Native.Nat.◌-◌ known.args.total known.if-available-lt4.first`
+found 1 error
+INFO: Elapsed time: 4.290s, Critical Path: 3.37s
+INFO: 7 processes: 5 internal, 2 local.
+ERROR: Build did NOT complete successfully
+Expected theorem failure for [4,4,3] with total 10 (Bazel exit 1).
+kernel-negative
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+e08c6e8887b4af7004467f66435ce46b2136832a8d7e53c5bdf746bdb558927a  policy_bvAlqO/src/split.rt
+ERROR: /tree/rattle-oms/rattle/policy_bvAlqO/BUILD.bazel:3:15: Checking the theorem of //policy_bvAlqO:split_kernel failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //policy_bvAlqO:split_kernel) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name split_kernel --output bazel-out/k8-fastbuild/bin/policy_bvAlqO/split_kernel.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+error: `impl-SplitPlan-new` has goals that its tactic doesn't prove
+    goal returns-then-fok-clause-decision, line 86 : ⟦specs.decision req.now result⟧ where req = args.req, result = result-Result-make-Err SplitPlan-Value SplitError-Value SplitError-make-ExceedsMaxSlices
+error: `impl-SplitPlan-try_emit_slices` has goals that its tactic doesn't prove
+    goal returns-then-len-total_slices-clause-short, line 122 : ⟦length out.old < self.now.children + 1 → (result ≡ Err types.OutputBufferTooSmall) × (out.new ≡ out.old)⟧ where self = args.self, out = args.out, result = result-Result-make-Err ℕ SplitError-Value SplitError-make-OutputBufferTooSmall
+found 2 errors
+INFO: Elapsed time: 7.405s, Critical Path: 6.63s
+INFO: 8 processes: 2 internal, 6 local.
+ERROR: Build did NOT complete successfully
+Expected theorem failures for the FOK denial and short-buffer write (Bazel exit 1).
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+2424614912
+exit 0
+$ python3 -B -u reference/preflight_split.py --recheck
+Source hashes unchanged across all stages.
+exit 0
+SPLIT local acceptance passed. No native performance claim.
+Overall exit 0. Original run.log SHA-256 5ab88785cc8687c46f35c6767420334207227e3f50a9bfab5f28a58bdfc0bd55.
+
+Uncached project actions and setup checks
+------------------------------------------
+Before the clean-source run, the following build used the same reviewed Rattle
+sources in an isolated working copy and a prewarmed upstream cache. The command
+below ran inside the offline x86-64 Linux container from the Bazel module.
+
+$ bazel --host_jvm_args=-Xmx820m --host_jvm_args=-XX:+UseSerialGC --output_user_root=/store/user --ignore_all_rc_files build --jobs=2 --local_resources=memory=8700 --spawn_strategy=local --symlink_prefix=/ --lockfile_mode=error --define checked=off --nofetch //split_replay:split_replay
+[6 / 14] Checking the contracts of //split_kernel:split_kernel; 1s local
+[7 / 14] [Prepa] Checking the theorem of //split_replay:split_replay.tests
+[10 / 14] Checking the theorem of //split_replay:split_replay; 1s local
+[11 / 14] [Prepa] Checking the verdict of //split_replay:split_replay
+[11 / 14] Checking the verdict of //split_replay:split_replay; 1s local
+INFO: Elapsed time: 13.339s, Critical Path: 11.95s
+INFO: 9 processes: 1 action cache hit, 2 internal, 7 local.
+INFO: Build completed successfully, 9 total actions
+exit 0
+
+The Docker analysis command was checked separately with cached dependencies.
+$ ./scripts/verify_rattle_docker.sh analyze
+INFO: Analyzed 3 targets (177 packages loaded, 8308 targets configured).
+INFO: Found 3 targets...
+INFO: Elapsed time: 16.414s, Critical Path: 0.00s
+INFO: 0 processes.
+INFO: Build completed successfully, 0 total actions
+Bazel target analysis only. No compilation or proof.
+exit 0
+$ ./scripts/verify_split_ready.sh --preflight
+Source manifest SHA256 29230ab75a4d5a00e4be40a4afebcfe6d046549f3235a6b685effaeef9201752
+SPLIT preflight passed. This does not compile or check a theorem.
+exit 0
+
+Supplementary host checks
+-------------------------
+$ cargo test --quiet --offline --locked --workspace
+$ cargo test --quiet --offline --locked --workspace --features oms-core/unsafe-unchecked
+$ cargo clippy --offline --locked --workspace --all-targets -- -D warnings
+$ cargo clippy --offline --locked --workspace --all-targets --features oms-core/unsafe-unchecked -- -D warnings
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+Combined exit 0.
+
+Fail-closed checks in a separate disposable copy
+------------------------------------------------
+$ ANTT_ROOT="$PWD/logs/missing" ./scripts/verify_split_ready.sh
+Missing executable: antt
+exit 1
+$ head -c 20 stream.bin > logs/changed.bin
+$ python3 -B reference/verify_replay.py --input logs/changed.bin --rust target/{safe,unsafe}/release/oms-cli
+AssertionError: Input differs from frozen ROMS0001 corpus
+exit 1
+$ echo wrong > logs/recheck/inputs.sha256
+$ SPLIT_RESULT_DIR="$PWD/logs/recheck" python3 -B reference/preflight_split.py --recheck
+Source changed during the gate. Repeat with stable inputs.
+exit 1
+
+Development runs excluded from passing evidence
+-----------------------------------------------
+An earlier decoder aborted on a truncated stream. It now emits a specific
+diagnostic and exits 2 before writing stdout. An initial platform check
+could not interpret a multi-architecture image manifest. The final preflight
+executes both images with networking disabled. An intermediate shell driver
+was edited during a run and exited 2 even after several steps succeeded.
+The clean-source run above finished with the same manifest it started with.

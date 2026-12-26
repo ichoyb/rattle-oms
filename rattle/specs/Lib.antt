@@ -10,17 +10,7 @@ from std.Bool use cond
 abbrev pub max_nat : ℕ → ℕ → ℕ
 max_nat a b = cond (leb a b) b a
 
--- Split plan conservation, increment alignment, and exact ceil(total_qty / max_raw) count:
--- `(count - 1) * max_raw < total_qty <= count * max_raw` uniquely pins `count == ceil(total / max)`.
-abbrev pub split_bounds_ok : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
-split_bounds_ok total_qty inc min_raw max_raw count =
-  (1 ≤ inc)
-  × (1 ≤ count) × (count ≤ 4096)
-  × (inc ≤ min_raw) × (min_raw ≤ max_raw)
-  × (total_qty % inc ≡ 0) × (min_raw % inc ≡ 0) × (max_raw % inc ≡ 0)
-  × (min_raw * count ≤ total_qty)
-  × ((count - 1) * max_raw < total_qty)
-  × (total_qty ≤ max_raw * count)
+pub mod Split
 
 -- TWAP O(1) schedule conservation:
 -- regular_prefix * regular_qty + final_regular_qty + extra_qty == total_qty

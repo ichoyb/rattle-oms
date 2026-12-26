@@ -4,9 +4,7 @@
 //! `nautechsystems/nautilus_trader`.
 
 use crate::indexing::slice_get_mut;
-use crate::types::{
-    DenyReason, InstrumentSpec, MAX_SLICES, OrderType, QuantityRaw, TimeInForce,
-};
+use crate::types::{DenyReason, InstrumentSpec, MAX_SLICES, OrderType, QuantityRaw, TimeInForce};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SplitOrderReq {
@@ -174,24 +172,87 @@ mod tests {
         }
     }
 
-    #[test]
-    fn reduces_earlier_slices_to_preserve_final_minimum() {
+    fn base_plan(total_qty: QuantityRaw) -> SplitPlan {
         let inst = base_inst();
         let req = SplitOrderReq {
-            total_qty: 10,
+            total_qty,
             qty_precision: 0,
             order_type: OrderType::Limit,
             tif: TimeInForce::Gtc,
             max_child_qty: None,
             display_qty: None,
         };
-        let plan = SplitPlan::new(&inst, &req).unwrap();
+        SplitPlan::new(&inst, &req).unwrap()
+    }
+
+    #[test]
+    fn reduces_earlier_slices_to_preserve_final_minimum() {
+        let plan = base_plan(10);
         assert_eq!(plan.total_slices(), 3);
         let mut buf = [999u64; 5];
         let written = plan.emit_slices(&mut buf).unwrap();
         assert_eq!(written, 3);
         assert_eq!(&buf[..3], &[4, 3, 3]);
         assert_eq!(&buf[3..], &[999, 999]);
+    }
+
+    #[test]
+    fn count_alone_misses_one_extra_lot() {
+        let parent = base_plan(10);
+        assert_eq!(parent.total_qty(), 10);
+        assert_eq!(
+            (parent.min_raw(), parent.max_raw(), parent.size_increment()),
+            (3, 4, 1)
+        );
+        let before = [999, 999, 999, 777, 888];
+
+        // Use a valid output for a neighboring order as the negative control.
+        for (source, expected) in [(10, [4, 3, 3]), (11, [4, 4, 3])] {
+            let mut out = before;
+            let written = base_plan(source).emit_slices(&mut out).unwrap();
+            let (prefix, tail) = out.split_at(written);
+            assert_eq!(prefix, expected);
+
+            let count_ok = written == parent.children() + 1;
+            let bounds_ok = prefix
+                .iter()
+                .all(|&q| (parent.min_raw()..=parent.max_raw()).contains(&q));
+            let aligned = prefix
+                .iter()
+                .all(|q| q.is_multiple_of(parent.size_increment()));
+            let frame_ok = tail == &before[written..];
+            let sum: u128 = prefix.iter().copied().map(u128::from).sum();
+            let conserved = sum == u128::from(parent.total_qty());
+            println!(
+                "parent=10 source={source} out={prefix:?} written={written} count_ok={count_ok} \
+                 bounds_ok={bounds_ok} aligned={aligned} frame_ok={frame_ok} sum={sum} conserved={conserved}"
+            );
+            assert!(count_ok && bounds_ok && aligned && frame_ok);
+            assert_eq!(sum, u128::from(source));
+            assert_eq!(conserved, source == 10);
+        }
+    }
+
+    #[test]
+    fn three_slice_output_matches_exhaustive_greedy_choice() {
+        // With identical bounds, §2.2 step 6 selects the lexicographically largest feasible tuple.
+        for (total, expected_count) in [(9, 1), (10, 3), (11, 3), (12, 1)] {
+            let mut feasible = Vec::new();
+            for a in 3..=4 {
+                for b in 3..=4 {
+                    for c in 3..=4 {
+                        if a + b + c == total {
+                            feasible.push([a, b, c]);
+                        }
+                    }
+                }
+            }
+            assert_eq!(feasible.len(), expected_count);
+            let mut out = [0; 3];
+            assert_eq!(base_plan(total).emit_slices(&mut out).unwrap(), 3);
+            println!("parent={total} feasible={feasible:?} emitted={out:?}");
+            assert_eq!(Some(&out), feasible.iter().max());
+        }
     }
 
     #[test]

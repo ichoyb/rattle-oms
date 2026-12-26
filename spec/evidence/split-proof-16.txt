@@ -1,0 +1,349 @@
+SPLIT proof runs, 2026-12-26 UTC
+=================================
+
+Working tree based on 315a0abf9550873f03bafc7f97b77add017b9090, including local changes.
+See ../SPLIT_REPRODUCTION.md for the image, cache, toolchain and native Linux instructions.
+Logs below are excerpts. Repeated progress and dependency paths are omitted. Host paths use $PWD.
+Bazel's temporary package name changes on each invocation. SHA-256 values identify this run.
+Rust, standalone AnTT and --unproved runtime observations are separate from proof evidence.
+
+Darwin arm64, Docker Linux x86_64 (AVX2), 16 GiB VM setting, 13 GiB build limit, 8 CPUs.
+Image oms-split-bazel:bookworm (sha256:0ab31df225ced664e3870326411809d194b34c7d5089d9a8844c3cbf9ac09c22).
+Rattle source 3237c1496bb7566637d2bacf51c67d8c984d4e56. Upstream proof rules unmodified.
+Unofficial Abreto/rattle-prebuilt build-3237c1496. No independent verification of the compiler.
+No precomputed proof bundles. Only analysis may fetch public dependencies.
+$ shasum -a 256 target/split-tools/downloads/{rattle-src.tar.gz,compiler.tar.gz,bazel-9.3.1-linux-x86_64} target/split-proof-16/upstream/rattle/{build/rattle,bazel/rules.bzl} scripts/verify_rattle_{docker,proof}.sh
+4e5d430bc3da0ac290af65d97899923e08cb2941e95258d198666c8b752446f0  target/split-tools/downloads/rattle-src.tar.gz
+5839afeabfed76712ef7ad3cb74ba0469b19f2681ea384dd570c9beedfcd43fc  target/split-tools/downloads/compiler.tar.gz
+7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c  target/split-tools/downloads/bazel-9.3.1-linux-x86_64
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  target/split-proof-16/upstream/rattle/build/rattle
+3d00293faee8817744c4a83e73daf2c01646e1b562a913e0c9623bbff8c2bd32  target/split-proof-16/upstream/rattle/bazel/rules.bzl
+ae99ce06950ed4b7962b91f435341de9f4db38909e4e83cc3ccdfb9111f4e8a2  scripts/verify_rattle_docker.sh
+3955bea1576b7ca3b9537951ec94e9bef27b4078481f0bb6acdffd5b579f16ec  scripts/verify_rattle_proof.sh
+
+1. Initial Linux analysis and first executable proof, fresh dedicated cache
+-------------------------------------------------------------------------
+
+The project mount initially held a copy of rattle/. This earlier split3 source
+had SHA-256 a98ca1a255afefc636ac7dbe1c680c3454c206629dac174c33f653484f98f3ba.
+Only its opening comment changed before the final executable recheck below.
+The final generic proofs were added after the first executable check.
+The cgroup reports memory.events followed by memory.peak (bytes, including cache).
+The initial run encountered memory pressure. There were no OOM kills.
+
+$ docker run --rm --pull=never --platform=linux/amd64 --cap-drop=ALL --security-opt=no-new-privileges --cpus 8 --memory 13g --pids-limit 768 --user 65534:65534 --env HOME=/store --workdir /tree/rattle-oms/rattle -v "$PWD/target/split-tools/downloads/bazel-9.3.1-linux-x86_64:/usr/local/bin/bazel:ro" -v "$PWD/target/split-proof-16/upstream:/tree/rattle:ro" -v "$PWD/target/split-proof-16/project:/tree/rattle-oms/rattle:ro" -v oms-split-proof16:/store:rw --entrypoint /bin/bash sha256:0ab31df225ced664e3870326411809d194b34c7d5089d9a8844c3cbf9ac09c22 -ec 'uname -sm; date -u; bazel --version; df -h /store; bazel --batch --host_jvm_args=-Xmx820m --host_jvm_args=-XX:+UseSerialGC --output_user_root=/store/user --ignore_all_rc_files build --jobs=2 --local_resources=memory=8700 --spawn_strategy=local --symlink_prefix=/ --lockfile_mode=error --define checked=off --nobuild //split3:split3 //split_kernel:split_kernel'
+Linux x86_64
+Sat Dec 26 05:31:04 UTC 2026
+bazel 9.3.1
+INFO: Analyzed 2 targets (176 packages loaded, 8304 targets configured).
+INFO: Found 2 targets...
+INFO: Elapsed time: 38.434s, Critical Path: 0.00s
+INFO: 0 processes.
+INFO: Build completed successfully, 0 total actions
+
+$ docker run --rm --network=none --name oms-split-bz16 --pull=never --platform=linux/amd64 --cap-drop=ALL --security-opt=no-new-privileges --cpus 8 --memory 13g --pids-limit 768 --user 65534:65534 --env HOME=/store --workdir /tree/rattle-oms/rattle -v "$PWD/target/split-tools/downloads/bazel-9.3.1-linux-x86_64:/usr/local/bin/bazel:ro" -v "$PWD/target/split-proof-16/upstream:/tree/rattle:ro" -v "$PWD/target/split-proof-16/project:/tree/rattle-oms/rattle:ro" -v oms-split-proof16:/store:rw --entrypoint /bin/bash sha256:0ab31df225ced664e3870326411809d194b34c7d5089d9a8844c3cbf9ac09c22 -ec 'trap "cat /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.peak; date -u" EXIT; date -u; bazel --batch --host_jvm_args=-Xmx820m --host_jvm_args=-XX:+UseSerialGC --output_user_root=/store/user --ignore_all_rc_files build --jobs=2 --local_resources=memory=8700 --spawn_strategy=local --symlink_prefix=/ --lockfile_mode=error --define checked=off --nofetch //split3:split3; root=$(echo /store/user/*/execroot/_main/bazel-out/k8-fastbuild/bin/split3/split3); test -x "$root" && test -s "$root.verdict" && test ! -e "$root.verdict.axioms" || exit 13; cmp "$root" "$root.verdict"; sha256sum "$root" "$root.verdict"; actual=$("$root"); echo "$actual"; test "$actual" = "4 3 3"'
+Sat Dec 26 05:31:45 UTC 2026
+INFO: Analyzed target //split3:split3 (174 packages loaded, 8297 targets configured).
+[16 / 59] Checking the logic of @rattle//bazel:checked_logic; 0s local ... (2 actions, 1 running)
+[33 / 59] Checking the theorem of @rattle//library/global:global; 0s local ... (2 actions, 1 running)
+[48 / 59] Checking the theorem of @rattle//library/core:core; 0s local ... (2 actions, 1 running)
+INFO: From Checking the theorem of @@rattle+//library/core:core:
+antt: memory is short, so some of the 12 jobs wait at times: 3033 MiB are left to take. Under `ulimit -v` or `ulimit -d` each job's stack counts as 1 GiB
+INFO: From Checking the theorem of @@rattle+//library/std:std:
+antt: memory is short, so some of the 12 jobs wait at times: 3009 MiB are left to take. Under `ulimit -v` or `ulimit -d` each job's stack counts as 1 GiB
+[54 / 59] Checking the theorem of //split3:split3; 3s local ... (2 actions, 1 running)
+INFO: Found 1 target...
+INFO: Elapsed time: 364.807s, Critical Path: 202.29s
+INFO: 59 processes: 5 internal, 54 local.
+INFO: Build completed successfully, 59 total actions
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split3/split3
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split3/split3.verdict
+4 3 3
+low 0
+high 0
+max 1043
+oom 0
+oom_kill 0
+oom_group_kill 0
+13958643712
+Sat Dec 26 05:37:52 UTC 2026
+The shell also required cmp, no .verdict.axioms and an exact match for the printed values.
+
+2. Generic library development, selected diagnostics
+------------------------------------------------------
+
+$ docker run --rm --network=none --name oms-split-bz16 --pull=never --platform=linux/amd64 --cap-drop=ALL --security-opt=no-new-privileges --cpus 8 --memory 13g --pids-limit 768 --user 65534:65534 --env HOME=/store --workdir /tree/rattle-oms/rattle -v "$PWD/target/split-tools/downloads/bazel-9.3.1-linux-x86_64:/usr/local/bin/bazel:ro" -v "$PWD/target/split-proof-16/upstream:/tree/rattle:ro" -v "$PWD/target/split-proof-16/project:/tree/rattle-oms/rattle:ro" -v oms-split-proof16:/store:rw --entrypoint /bin/bash sha256:0ab31df225ced664e3870326411809d194b34c7d5089d9a8844c3cbf9ac09c22 -ec 'trap "cat /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.peak; date -u" EXIT; date -u; bazel --batch --host_jvm_args=-Xmx820m --host_jvm_args=-XX:+UseSerialGC --output_user_root=/store/user --ignore_all_rc_files build --jobs=2 --local_resources=memory=8700 --spawn_strategy=local --symlink_prefix=/ --lockfile_mode=error --define checked=off --nofetch //split_kernel:split_kernel'
+error: `specs.Split.split_bounds_ok`: module `Rattle.split_kernel.specs` has no `Split` that can be named from here
+error: `specs.Split.sum`: module `Rattle.split_kernel.specs` has no `Split` that can be named from here
+error: `specs.Split.legal`: module `Rattle.split_kernel.specs` has no `Split` that can be named from here
+error: `specs.Split.greedy`: module `Rattle.split_kernel.specs` has no `Split` that can be named from here
+exit 1
+
+After exporting the Split namespace in the isolated library, six goals were open.
+$ docker exec oms-split-iter16 bazel --host_jvm_args=-Xmx820m --host_jvm_args=-XX:+UseSerialGC --output_user_root=/store/user --ignore_all_rc_files build --jobs=2 --local_resources=memory=8700 --spawn_strategy=local --symlink_prefix=/ --lockfile_mode=error --define checked=off --nofetch //split_kernel:split_kernel
+error: `impl-SplitPlan-new` has goals that its tactic doesn't prove
+    goal invariant_of-result, line 94 : SplitPlan-invariant-as-written { total_qty = args.req.now.total_qty; size_increment = args.req.now.size_increment; min_raw = if-floor-eq0.lower_units * args.req.now.size_increment; max_raw = upper.result; children = count.result - 1; }
+error: `impl-SplitPlan-emit_slices` has goals that its tactic doesn't prove
+    goal loop-rem_after-preserved, line 137 : impl-SplitPlan-emit_slices.loop-rem_after { this-call = this-call; args = args; self = args.self; out = { old = set loop-rem_after.out loop-rem_after.idx if-max_raw-avail.slice; new = args.out.new; }; remaining = remaining.result; idx = idx.result; rem_after = rem_after.result; out-initial = args.out; remaining-initial = args.self.now.total_qty; idx-initial = 0; rem_after-initial = args.self.now.children; target = target; }
+    goal returns-clause-frame, line 147 : ⟦drop result out.new ≡ drop result out.old⟧ where out = args.out, result = args.self.now.children + 1
+    goal returns-clause-conservation, line 147 : ⟦specs.Split.sum (take result out.new) ≡ self.now.total_qty⟧ where self = args.self, out = args.out, result = args.self.now.children + 1
+    goal returns-clause-sizes, line 147 : ⟦specs.Split.legal self.now.size_increment self.now.min_raw self.now.max_raw (take result out.new)⟧ where self = args.self, out = args.out, result = args.self.now.children + 1
+    goal returns-clause-priority, line 147 : ⟦specs.Split.greedy self.now.min_raw self.now.max_raw self.now.total_qty result (take result out.new)⟧ where self = args.self, out = args.out, result = args.self.now.children + 1
+exit 1
+
+After supplying proofs in split_kernel/proofs/Lib.antt, the library check succeeded.
+$ docker exec oms-split-iter16 bazel --host_jvm_args=-Xmx820m --host_jvm_args=-XX:+UseSerialGC --output_user_root=/store/user --ignore_all_rc_files build --jobs=2 --local_resources=memory=8700 --spawn_strategy=local --symlink_prefix=/ --lockfile_mode=error --define checked=off --nofetch //split_kernel:split_kernel
+[2 / 4] Checking the theorem of //split_kernel:split_kernel; 1s local
+[3 / 4] [Prepa] Checking the typing of //split_kernel:split_kernel
+INFO: Elapsed time: 7.065s, Critical Path: 5.49s
+INFO: 4 processes: 1 internal, 3 local.
+INFO: Build completed successfully, 4 total actions
+exit 0
+
+3. Recheck from the repository after final code edits
+-----------------------------------------------------
+
+The verified repository inputs below were mounted read-only, then copied to tmpfs.
+The run reused the upstream cache. Both local theorem actions ran. Section 4
+repeats this check via the Docker wrapper and includes the full input hashes.
+$ docker run --rm --network=none --pull=never --platform=linux/amd64 --cap-drop=ALL --security-opt=no-new-privileges \
+  --cpus 8 --memory 13g --pids-limit 768 --user 65534:65534 --env HOME=/store --env SPLIT_BAZEL_CACHE=/store/user \
+  --tmpfs /tree/rattle-oms:rw,exec,uid=65534,gid=65534,size=64m --workdir /tree/rattle-oms \
+  -v "$PWD/target/split-tools/downloads/bazel-9.3.1-linux-x86_64:/usr/local/bin/bazel:ro" \
+  -v "$PWD/target/split-proof-16/upstream:/tree/rattle:ro" -v "$PWD/rattle:/inputs/rattle:ro" \
+  -v "$PWD/scripts/verify_rattle_proof.sh:/inputs/scripts/verify_rattle_proof.sh:ro" \
+  -v oms-split-proof16:/store:rw --entrypoint /bin/bash oms-split-bazel:bookworm -ec '
+    trap "cat /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.peak" EXIT
+    cp -R /inputs/{rattle,scripts} .
+    ls -ld rattle
+    cd rattle
+    sha256sum MODULE.bazel{,.lock} split3/{BUILD.bazel,src/main.rt,proofs/Lib.antt} src/split.rt specs/Split.antt \
+      split_kernel/{BUILD.bazel,specs/Lib.antt,proofs/{Lib,Invariants}.antt} ../scripts/verify_rattle_proof.sh
+    for mode in split3 kernel negative; do
+      echo "$mode"
+      ../scripts/verify_rattle_proof.sh "$mode"
+    done
+    sha256sum bazel-bin/split3/split3.theorem
+    bazel --ignore_all_rc_files --host_jvm_args=-Xmx820m --host_jvm_args=-XX:+UseSerialGC --output_user_root=/store/user shutdown'
+split3
+[53 / 59] Checking the theorem of //split3:split3; 0s local
+INFO: Elapsed time: 27.469s, Critical Path: 7.71s
+INFO: 4 processes: 55 action cache hit, 1 internal, 3 local.
+INFO: Build completed successfully, 4 total actions
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3.verdict
+split3(10): 4 3 3. Binary and verdict match. Scope: emit_three only.
+kernel
+[21 / 23] Checking the theorem of //split_kernel:split_kernel; 1s local
+INFO: Elapsed time: 7.236s, Critical Path: 4.28s
+INFO: 3 processes: 20 action cache hit, 1 internal, 2 local.
+INFO: Build completed successfully, 3 total actions
+8c606eb9f7b80228f7ff25edd055229fc58fcba96924636fdfec1f995dffe4fa  bazel-bin/split_kernel/split_kernel.theorem
+98562e4b52bf7ac76798e28783bcbd9fb3a9db7fb8f7b67705f41594b7a2f4d4  bazel-bin/split_kernel/split_kernel.typing
+Library theorem and typing checked. No executable verdict requested.
+negative
+870c6d69b39f7fa17e40019dec3fcf902e9fa400de1a698f5ee0f337902b7c1b  negative_CMcLoa/src/main.rt
+INFO: Elapsed time: 5.211s, Critical Path: 3.76s
+INFO: 7 processes: 5 internal, 2 local.
+Expected theorem failure for [4,4,3] with total 10 (Bazel exit 1).
+5c47f50a93ba1b5cc5f5a9075d9959798cd3667cd481943850fdb87b8bffd6ee  bazel-bin/split3/split3.theorem
+exit 0
+
+4. Public script entry points, repeat using the same Bazel cache
+---------------------------------------------------------------
+
+$ ./scripts/verify_rattle_docker.sh analyze
+bazel 9.3.1
+INFO: Analyzed 2 targets (176 packages loaded, 8304 targets configured).
+INFO: Found 2 targets...
+INFO: Elapsed time: 16.818s, Critical Path: 0.00s
+INFO: 0 processes.
+INFO: Build completed successfully, 0 total actions
+Bazel target analysis only. No compilation or proof.
+exit 0
+$ ./scripts/verify_rattle_docker.sh
+0d59a683bb1c5cfb341b491b200431c11e1093166c721ad30627a0b5aea3f2ed  MODULE.bazel
+d27c0baad0207070a6e24a86d7eca7ea514d02cc7938c37bd2981ca037b10665  MODULE.bazel.lock
+96527d90739ea9932e7ba6eb976e7daf91cc29ec9b9f7888d83eaa312d79ba69  split3/BUILD.bazel
+13539c714ce020f25ea51558ec4640915b3cb5e35fd32ec1b169ff65f77fe05a  split3/src/main.rt
+24e82b583806c68ea74ac941ecfc520565b0177c4fa8bf7edc2d8073eaa7659f  split3/proofs/Lib.antt
+4f2caf4c103b520bb3a2ef7c34532c1e5626d0948ac74f9e951f87ea34b2724e  src/split.rt
+7c2bd03e17015a357c0752e548763ba85aca956b759ee5b9dafe121044582795  specs/Split.antt
+b1e27fde4fd2e5341e7a32e4c8ad4d9979fa82862fe0999b7b169bfc84fe203a  split_kernel/BUILD.bazel
+58f9a06f6e4c709737853acdc0f36a04f8fa00d1a46bacf208e358ad145921b1  split_kernel/specs/Lib.antt
+d793c53f97312c3fbdc6511aa2c67167481588b57e9b0f7460c89fd00e97d03d  split_kernel/proofs/Lib.antt
+988b6b1e5cfb08448e8e892db1061e13386ec3e4364ce7f0581495db26f357f7  split_kernel/proofs/Invariants.antt
+3955bea1576b7ca3b9537951ec94e9bef27b4078481f0bb6acdffd5b579f16ec  ../scripts/verify_rattle_proof.sh
+split3
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+INFO: Analyzed target //split3:split3 (174 packages loaded, 8297 targets configured).
+[4 / 57] checking cached actions
+INFO: Found 1 target...
+Target //split3:split3 up-to-date:
+INFO: Elapsed time: 23.626s, Critical Path: 6.94s
+INFO: 1 process: 58 action cache hit, 1 internal.
+INFO: Build completed successfully, 1 total action
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3.verdict
+split3(10): 4 3 3. Binary and verdict match. Scope: emit_three only.
+kernel
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+INFO: Checking for file changes...
+INFO: Analyzed target //split_kernel:split_kernel (2 packages loaded, 7 targets configured).
+INFO: Found 1 target...
+Target //split_kernel:split_kernel up-to-date:
+INFO: Elapsed time: 2.448s, Critical Path: 0.04s
+INFO: 1 process: 22 action cache hit, 1 internal.
+INFO: Build completed successfully, 1 total action
+8c606eb9f7b80228f7ff25edd055229fc58fcba96924636fdfec1f995dffe4fa  bazel-bin/split_kernel/split_kernel.theorem
+98562e4b52bf7ac76798e28783bcbd9fb3a9db7fb8f7b67705f41594b7a2f4d4  bazel-bin/split_kernel/split_kernel.typing
+Library theorem and typing checked. No executable verdict requested.
+negative
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+870c6d69b39f7fa17e40019dec3fcf902e9fa400de1a698f5ee0f337902b7c1b  negative_Tdylqd/src/main.rt
+INFO: Analyzed target //negative_Tdylqd:split3 (1 packages loaded, 4 targets configured).
+[6 / 10] Checking the theorem of //negative_Tdylqd:split3; 1s local
+ERROR: /tree/rattle-oms/rattle/negative_Tdylqd/BUILD.bazel:4:14: Checking the theorem of //negative_Tdylqd:split3 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //negative_Tdylqd:split3) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name split3 --output bazel-out/k8-fastbuild/bin/negative_Tdylqd/split3.theorem --threads 12 --logic-hashes ... (remaining 107 arguments skipped)
+error: `emit_three` has goals that its tactic doesn't prove
+  --> negative_Tdylqd/src/main.rt:11:1
+   |
+11 | fn emit_three(total: u64) -> Slices
+   | ^
+      this-call : ThisCall
+      args : { total : ℕ; }
+      requires : ⟦(9 ≤ total) × (total ≤ 12)⟧ where total = args.total
+      ranges : { total : args.total < (2 ^ 64); }
+      available : { result : ℕ; is : available.result ≡ args.total - 6; range : available.result < (2 ^ 64); }
+      if-available-lt4 : { first : ℕ; branch :
+      | inl way
+        if-available-lt4 : { is : available.result < 4; }
+        first-is : if-available-lt4.first ≡ available.result
+      | inr way
+        if-available-lt4 : { is : 4 ≤ available.result; }
+        first-is : if-available-lt4.first ≡ 4
+      }
+      ranges-if-available-lt4 : { first : if-available-lt4.first < (2 ^ 64); }
+      remaining : { result : ℕ; is : remaining.result ≡ args.total - if-available-lt4.first; range : remaining.result < (2 ^ 64); }
+      available_second : { result : ℕ; is : available_second.result ≡ remaining.result - 3; range : available_second.result < (2 ^ 64); }
+      if-available_second-lt4 : { second : ℕ; branch :
+      | inl way
+        if-available_second-lt4 : { is : available_second.result < 4; }
+        second-is : if-available_second-lt4.second ≡ available_second.result
+      | inr way
+        if-available_second-lt4 : { is : 4 ≤ available_second.result; }
+        second-is : if-available_second-lt4.second ≡ 4
+      }
+      ranges-if-available_second-lt4 : { second : if-available_second-lt4.second < (2 ^ 64); }
+      if-total-eq10 : { value : ℕ; branch :
+      | inl way
+        if-total-eq10 : { is : args.total ≡ 10; }
+        value-is : if-total-eq10.value ≡ 4
+      | inr way
+        if-total-eq10 : { is : ¬ (args.total ≡ 10); }
+        value-is : if-total-eq10.value ≡ if-available_second-lt4.second
+      }
+      ranges-if-total-eq10 : { value : if-total-eq10.value < (2 ^ 64); }
+    goal returns, line 20 : ⟦result.first + result.second + result.last ≡ total⟧ where total = args.total, result = { first = if-available-lt4.first; second = if-total-eq10.value; last = remaining.result - if-available_second-lt4.second; }
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.split3.crate.contracts.emit_three-ensures-as-written {𝓁} record {} known.this-call known.args.total record {first = known.if-available-lt4.first; second = known.if-total-eq10.value; last = Prim.Native.Nat.◌-◌ known.remaining.result known.if-available_second-lt4.second}`
+      -- at `Prim.Native.Nat.◌-◌ known.remaining.result known.if-available_second-lt4.second` = `3`, `known.args.total` = `10`, `known.if-available-lt4.first` = `4`, `known.remaining.result` = `6`
+      -- `known.if-available_second-lt4.second` = `3`, `known.if-total-eq10.value` = `4`, `known.available_second.result` = `3`, `Prim.Native.Nat.◌-◌ known.remaining.result 3` = `3`, `Prim.Native.Nat.◌-◌ known.args.total known.if-available-lt4.first`
+      -- = `6`, `known.available.result` = `4`, `Prim.Native.Nat.◌-◌ known.args.total 6` = `4`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.split3.crate.needs use emit_three-returns-goal
+      pub emit_three-returns {𝓁} : emit_three-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      emit_three-returns known = grind_qf
+found 1 error
+[7 / 10] checking cached actions
+Target //negative_Tdylqd:split3 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 4.525s, Critical Path: 3.41s
+INFO: 7 processes: 5 internal, 2 local.
+ERROR: Build did NOT complete successfully
+Expected theorem failure for [4,4,3] with total 10 (Bazel exit 1).
+5c47f50a93ba1b5cc5f5a9075d9959798cd3667cd481943850fdb87b8bffd6ee  bazel-bin/split3/split3.theorem
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+2266320896
+exit 0
+
+The negative build's exit 1 was expected. The script requires the actual failed
+postcondition and the counterexample fields. The wrapper returned 0 only after
+that check. The generic target is a library. Only split3 has an ELF verdict.
+
+5. Independent runtime observation of that exact mutated source
+--------------------------------------------------------------
+
+The same source SHA-256 as the failed theorem is required for this comparison.
+The command used the cached runtime dependencies from the standalone run.
+$ PYTHONPATH=reference python3 -B - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from rattle_runtime import execute
+with TemporaryDirectory() as d:
+    main = Path(d) / "main.rt"
+    src = Path("rattle/split3/src/main.rt").read_text()
+    main.write_text(src.replace("Slices { first, second, last: remaining - second }",
+                                "Slices { first, second: if total == 10 { 4 } else { second }, last: remaining - second }"))
+    answer = execute(main)
+    print(answer.decode(), end="")
+    if answer != b"4 4 3\n":
+        raise AssertionError(answer)
+PY
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /compiler
+870c6d69b39f7fa17e40019dec3fcf902e9fa400de1a698f5ee0f337902b7c1b  /src/main.rt
+note: this build checks no proof, so no theorem covers it
+fe0b05c0cec2ed599714bc31f2a51f737acb27115e005f4699094df76eaf7c23  /tmp/probe
+4 4 3
+
+6. Additional regression run, outside the Bazel proofs
+------------------------------------------------------
+
+$ ./scripts/verify_split.sh --all-local
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+Python 3.9.6
+Corpus SHA256: ab880b1295c7f6e07c7b593b1f74bce000e9d9628f279de21d475c0c92914ad3
+Independent oracle: 25 boundary cases, 756 exhaustive cases, 20000 sampled (seed 357829462356)
+Expected: 10669 plans and 10112 denials
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+safe: 20781 exact matches
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+unsafe-unchecked: 20781 exact matches
+Detected sum: ten expected [OK 4 3 3] observed [OK 4 4 3]
+Detected minimum: ten expected [OK 4 3 3] observed [OK 4 4 2]
+Detected order: ten expected [OK 4 3 3] observed [OK 3 4 3]
+Detected frame: ten expected [OK 4 3 3] observed [FAULT tail]
+Detected fok: fok_multiple expected [ERR FokCannotSplit] observed [OK 4 3 3]
+Standalone AnTT arithmetic only. Checker SHA256: a9aa68bd6bbfa69b5bb499f273e19397c75fe2c4dd290f8172ae914f177683d2
+src/Lib.antt: 18 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt: 17 declaration(s) admitted, 1 rejected, 0 with holes
+Expected rejection confirmed (exit 1). No Rattle verdict tested.
+NautilusTrader bfa6e5455c894e4245c638418c55aa827bfc5635
+Corpus SHA256: 88cff82f9f04649f2a90f22de17b645f0ef3355ac2a1cebe03a7a02ca6565de9
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.07s
+ten: local [OK 4 3 3] upstream [OK 4 3 3]
+eleven: local [OK 4 4 3] upstream [OK 4 4 3]
+uncapped: local [OK 17] upstream [DENIED VALIDATION_FAILED: instrument has no maximum quantity, set max_child_qty]
+766 comparisons: 548 identical ordered plans, 217 shared denials (status only), 1 known difference (uncapped)
+Rattle --unproved, runtime comparison only. Image: python@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
+Corpus SHA256: ab880b1295c7f6e07c7b593b1f74bce000e9d9628f279de21d475c0c92914ad3
+20781 exact matches vs Python: 10669 plans, 521735 slices, 10112 denials, 10669 short-buffer and tail checks
+ten: OK 4 3 3, eleven: OK 4 4 3
+Detected sum: ten expected [OK 4 3 3] observed [OK 4 4 3]
+Detected minimum: ten expected [OK 4 3 3] observed [OK 4 4 2]
+Detected order: ten expected [OK 4 3 3] observed [OK 3 4 3]
+Detected frame: ten expected [OK 4 3 3] observed [FAULT tail]
+Detected fok: fok_multiple expected [ERR FokCannotSplit] observed [OK 4 3 3]
+All local SPLIT checks completed. No Rattle verdict requested.
+exit 0

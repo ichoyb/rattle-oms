@@ -3,10 +3,15 @@
 use std::path::Path;
 use std::time::Instant;
 
-use crate::config::ENGINE_VARIANT;
+use oms_core::split::SplitPlan;
+use oms_core::types::MAX_SLICES;
+
+use crate::config::{ENGINE_VARIANT, default_instrument};
 use crate::digest::hex_digest;
 use crate::protocol::load_stream;
+use crate::protocol::{EventRecord, StreamKind, tag};
 use crate::replay::{ReplayState, RunStats, fold_final_acc, mix_step, run_verify, step_record};
+use crate::replay::{StepDecision, split_request};
 
 pub fn run_bench<F: FnMut(&str) -> Result<(), String>>(
     input: &Path,
@@ -86,4 +91,62 @@ pub fn run_bench<F: FnMut(&str) -> Result<(), String>>(
         ns_per_op_med,
         mops_med,
     ))
+}
+
+pub fn validate_split(kind: StreamKind, records: &[EventRecord]) -> Result<(), String> {
+    if kind != StreamKind::Slicing || records.is_empty() {
+        return Err("expected a nonempty Slicing stream".into());
+    }
+    for (i, r) in records.iter().enumerate() {
+        if r.tag != tag::SPLIT_PLAN_EMIT {
+            return Err(format!("unsupported SPLIT tag at record {i}"));
+        }
+        if split_request(r).is_none() {
+            return Err(format!("invalid SPLIT enum at record {i}"));
+        }
+    }
+    Ok(())
+}
+
+/// Row zero warms the same typed kernel as every measured row. The driver checks all rows.
+pub fn run_split(
+    path: &Path,
+    rounds: usize,
+    mut log: impl FnMut(&str) -> Result<(), String>,
+) -> Result<(), String> {
+    if !(1..=10_000).contains(&rounds) {
+        return Err("SPLIT iterations must be in 1..=10000".into());
+    }
+    let (header, records, _) = load_stream(path)?;
+    validate_split(header.kind, &records)?;
+    let requests: Vec<_> = records.iter().map(|r| split_request(r).unwrap()).collect();
+    let inst = default_instrument();
+    let mut out = [0u64; MAX_SLICES];
+    for run in 0..=rounds {
+        let mut acc = 0;
+        let start = Instant::now();
+        for (i, req) in requests.iter().enumerate() {
+            let (code, a, b, n) = match SplitPlan::new(&inst, req) {
+                Err(e) => (0, u64::from(e.tag()), 0, 0),
+                Ok(plan) => {
+                    let n = plan
+                        .emit_slices(&mut out)
+                        .map_err(|e| format!("unexpected emit error: {e:?}"))?;
+                    (1, n as u64, req.total_qty, n)
+                }
+            };
+            let decision = StepDecision {
+                code,
+                a,
+                b,
+                c: 0,
+                output_kind: if n == 0 { 0 } else { 2 },
+                split_slices: n,
+            };
+            acc = mix_step(acc, i as u64, tag::SPLIT_PLAN_EMIT, &decision, &out);
+        }
+        let elapsed = start.elapsed();
+        log(&format!("{run} {acc} {}", elapsed.as_nanos()))?;
+    }
+    Ok(())
 }

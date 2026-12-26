@@ -1,0 +1,27 @@
+//! §2.2 conservation experiment. Unit increment, bounds 3..=4, exactly three slices.
+
+#[derive(Drop)]
+struct Slices {
+    first: u64,
+    second: u64,
+    last: u64,
+}
+
+#[total]
+fn emit_three(total: u64) -> Slices
+    requires { (9 ≤ total) × (total ≤ 12) }
+    ensures { result.first + result.second + result.last ≡ total }
+{
+    let available = total - 6;
+    let first = if available < 4 { available } else { 4 };
+    let remaining = total - first;
+    let available_second = remaining - 3;
+    let second = if available_second < 4 { available_second } else { 4 };
+    Slices { first, second, last: remaining - second }
+}
+
+#[unconfined]
+fn main() {
+    let out = emit_three(10);
+    println!("{} {} {}", out.first, out.second, out.last);
+}

@@ -1,0 +1,136 @@
+$ uname -sm && date -u +%FT%TZ && git rev-parse HEAD
+Darwin arm64
+2026-12-25T04:00:07Z
+315a0abf9550873f03bafc7f97b77add017b9090
+Working tree includes local changes.
+$ shasum -a 256 scripts/verify*split.sh scripts/verify_antt.sh scripts/verify_upstream.sh scripts/verify_rattle_runtime.sh reference/*.{py,rs} tests/vectors/split.tsv rust/oms-core/src/{split,types,indexing}.rs rust/oms-cli/examples/split_probe.rs
+a5ddd3bf60c85b14fb2409033e66a28a269b823d6821d23666706b3960aee032  scripts/verify_split.sh
+7f3bd5baf7fc79dabd79a7b032414ceaac1836a3dcb88bddf31319d9461a5fae  scripts/verify_antt.sh
+5f06749c41307d7e2e2d8ea406c6398dc1fe735a98efef124e801041b646e994  scripts/verify_upstream.sh
+2a55932cfc2addd2c862ea03c5561a293828e74ba9124dcd3baa6ec2aa3dc376  scripts/verify_rattle_runtime.sh
+5b2efa8e341cbbd5faac7eb3fac1d30fd61c0382a09c1a35353e58b3a0f712de  reference/rattle_runtime.py
+882438708753a73fe3066615c46c8ad1ba45947bac84fe4ef4e50b3cd4364fb0  reference/split.py
+d1c7dd7572b1b321dba33445433b2eb979feac2f0197d08b2f54500b617faa40  reference/verify_split.py
+87dd7f77c1f3670d87a186280ec262c7f7f5f12faa02bc2ef445206ae4467fb1  reference/verify_upstream.py
+56266c38c567d1ac8a718936749212ede7d5e2a0a4687e28f655a7e5465243c2  reference/upstream_probe.rs
+d7dd99a20bd43abf4b93b322793e6a58393b646b055622b90f4ad71cb577b31f  tests/vectors/split.tsv
+abdc6158300d70aa5f0103fed1997cf11e427889b3cd81049d5b4215c15e006e  rust/oms-core/src/split.rs
+bb943340f1ee26ad40938e510f6e4554e9724b5e27218f0490a2cd8e005c7a8c  rust/oms-core/src/types.rs
+4007e476fb2634c03363aa3a2a48d7a60cd5cb3fec36a9184bfe58721ba48694  rust/oms-core/src/indexing.rs
+0a1625b3b2077be1cf56c52bd7b0d1ae490722f6cc8c3ca057492f254755b06a  rust/oms-cli/examples/split_probe.rs
+$ ./scripts/verify_split.sh --all-local
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+Python 3.9.6
+Corpus SHA256: ab880b1295c7f6e07c7b593b1f74bce000e9d9628f279de21d475c0c92914ad3
+Independent oracle: 25 boundary cases, 756 exhaustive cases, 20000 sampled (seed 357829462356)
+Expected: 10669 plans and 10112 denials
+
+running 6 tests
+test split::tests::count_alone_misses_one_extra_lot ... ok
+test split::tests::denies_above_4096_slices ... ok
+test split::tests::denies_fok_when_multi_slice_and_allows_single_slice_fok ... ok
+test split::tests::randomized_conservation_and_bounds_property ... ok
+test split::tests::reduces_earlier_slices_to_preserve_final_minimum ... ok
+test split::tests::three_slice_output_matches_exhaustive_greedy_choice ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+
+safe: 20781 exact matches
+
+running 6 tests
+test split::tests::count_alone_misses_one_extra_lot ... ok
+test split::tests::denies_above_4096_slices ... ok
+test split::tests::denies_fok_when_multi_slice_and_allows_single_slice_fok ... ok
+test split::tests::randomized_conservation_and_bounds_property ... ok
+test split::tests::reduces_earlier_slices_to_preserve_final_minimum ... ok
+test split::tests::three_slice_output_matches_exhaustive_greedy_choice ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+
+unsafe-unchecked: 20781 exact matches
+Detected sum: ten expected [OK 4 3 3] observed [OK 4 4 3]
+Detected minimum: ten expected [OK 4 3 3] observed [OK 4 4 2]
+Detected order: ten expected [OK 4 3 3] observed [OK 3 4 3]
+Detected frame: ten expected [OK 4 3 3] observed [FAULT tail]
+Detected fok: fok_multiple expected [ERR FokCannotSplit] observed [OK 4 3 3]
+Rust SPLIT checks passed (local kernel only).
+Standalone AnTT arithmetic only. Checker SHA256: a9aa68bd6bbfa69b5bb499f273e19397c75fe2c4dd290f8172ae914f177683d2
+7c2bd03e17015a357c0752e548763ba85aca956b759ee5b9dafe121044582795 rattle/specs/Split.antt
+5b569515aa0a75004633eb3e6c002d49d59d083ed5172c599db8cc235199e418 rattle/arithmetic/Lib.antt
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt: 18 declaration(s) admitted, 0 rejected, 0 with holes
+antt-project.json: library `Slicing`: 2 module(s), 24 declaration(s) admitted, 0 not, with 47 module(s) of its dependencies (47 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 624 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 24 declaration(s) admitted, 0 not, in 0.55 s
+Negative control: ask for 4 + 4 + 3 = 10
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt:35:11: TypeMismatch: in `example`: expected type `sum (4 ∷ 4 ∷ 3 ∷ []) ≡ 10`, but this has type `sum (4 ∷ 4 ∷ 3 ∷ []) ≡ sum (4 ∷ 4 ∷ 3 ∷ [])`
+  computed as far as they go, the two types are `Path ℕ 11 10` (expected) and `Path ℕ 11 11` (found)
+src/Lib.antt: 17 declaration(s) admitted, 1 rejected, 0 with holes
+antt-project.json: library `Slicing`: 2 module(s) (1 with errors), 23 declaration(s) admitted, 1 not, with 47 module(s) of its dependencies (47 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 622 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 1 with errors, 23 declaration(s) admitted, 1 not, in 0.52 s
+Expected rejection confirmed (exit 1). No Rattle verdict tested.
+NautilusTrader bfa6e5455c894e4245c638418c55aa827bfc5635
+Archive SHA256: e7514236846537e0ae40e68319f4a3e354d32d89aa44e9daa4a555a1c1175090
+Corpus SHA256: 88cff82f9f04649f2a90f22de17b645f0ef3355ac2a1cebe03a7a02ca6565de9
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.07s
+
+ten: local [OK 4 3 3] upstream [OK 4 3 3]
+eleven: local [OK 4 4 3] upstream [OK 4 4 3]
+infeasible: local [ERR CannotSatisfyMinQty] upstream [DENIED VALIDATION_FAILED: quantity 5 cannot be split on size increment 1 with minimum 3 and cap 4]
+child_cap: local [OK 5 5 2] upstream [OK 5 5 2]
+venue_cap: local [OK 5 5 2] upstream [OK 5 5 2]
+uncapped: local [OK 17] upstream [DENIED VALIDATION_FAILED: instrument has no maximum quantity, set max_child_qty]
+misaligned: local [ERR QuantityNotMultipleOfIncrement] upstream [DENIED VALIDATION_FAILED: invalid order quantity: `quantity` is not aligned to size increment 2, was 11]
+too_small: local [ERR QuantityBelowMinimum] upstream [DENIED VALIDATION_FAILED: quantity 2 cannot be split on size increment 1 with minimum 3 and cap 4]
+fok_single: local [OK 4] upstream [OK 4]
+fok_multiple: local [ERR FokCannotSplit] upstream [DENIED VALIDATION_FAILED: SPLIT cannot split a fill-or-kill order]
+766 comparisons: 548 identical ordered plans, 217 shared denials (status only), 1 known difference (uncapped)
+Rattle --unproved, runtime comparison only. Image: python@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /compiler
+a98ca1a255afefc636ac7dbe1c680c3454c206629dac174c33f653484f98f3ba  /src/main.rt
+note: this build checks no proof, so no theorem covers it
+b8a5ee71e01b2423ee5e7956ca7cecc54231c0819126c75145cdc6e6958b6c30  /tmp/probe
+split3(10): 4 3 3
+Corpus SHA256: ab880b1295c7f6e07c7b593b1f74bce000e9d9628f279de21d475c0c92914ad3
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /compiler
+546331d88c80ac4075f1a764935782e12fec92c992858b83fe1a21e7d8d1cbad  /src/main.rt
+4f2caf4c103b520bb3a2ef7c34532c1e5626d0948ac74f9e951f87ea34b2724e  /src/split.rt
+note: this build checks no proof, so no theorem covers it
+cb7d2a796695a9963b40be233b2f0822a562d4e119123f74ae3a276e49a3e148  /tmp/probe
+20781 exact matches vs Python: 10669 plans, 521735 slices, 10112 denials, 10669 short-buffer and tail checks
+ten: OK 4 3 3, eleven: OK 4 4 3
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /compiler
+546331d88c80ac4075f1a764935782e12fec92c992858b83fe1a21e7d8d1cbad  /src/main.rt
+caca1d737a8314f0ab662ec78d4f3f5dca1642fc8ee8b27a79d7c632fdd3930e  /src/split.rt
+note: this build checks no proof, so no theorem covers it
+6ee60c8c44138ea4e096193d50b20b5ba22863a3df803cc8cd3e3077396e1c48  /tmp/probe
+Detected sum: ten expected [OK 4 3 3] observed [OK 4 4 3]
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /compiler
+546331d88c80ac4075f1a764935782e12fec92c992858b83fe1a21e7d8d1cbad  /src/main.rt
+95a3e1c082524e11a56e1c438de44580ddfd61716a49b4dc10ca31611cc0d034  /src/split.rt
+note: this build checks no proof, so no theorem covers it
+fdc169f893ec5ffba65fbeac195ddb7f1681c9489eb5e8e73832ce81d9fa25a7  /tmp/probe
+Detected minimum: ten expected [OK 4 3 3] observed [OK 4 4 2]
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /compiler
+546331d88c80ac4075f1a764935782e12fec92c992858b83fe1a21e7d8d1cbad  /src/main.rt
+8d64f1c1744d9b89bf45bd860d9df323ab77ef16dbbdb7926c4afed76e427ee3  /src/split.rt
+note: this build checks no proof, so no theorem covers it
+caafb3c7765421477d40af5ffd95a9f8d07f3fbbf3eaef19daf90006b1e60a5e  /tmp/probe
+Detected order: ten expected [OK 4 3 3] observed [OK 3 4 3]
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /compiler
+546331d88c80ac4075f1a764935782e12fec92c992858b83fe1a21e7d8d1cbad  /src/main.rt
+f33744c1da52740c4284f81adc53a11c2d16a21951a46be104c7d6bbaa2e93dc  /src/split.rt
+note: this build checks no proof, so no theorem covers it
+ed2f37e5428f9f0dbd8501ad87601eb23108e341042e1d5107b0ec4dad276250  /tmp/probe
+Detected frame: ten expected [OK 4 3 3] observed [FAULT tail]
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /compiler
+546331d88c80ac4075f1a764935782e12fec92c992858b83fe1a21e7d8d1cbad  /src/main.rt
+4f5fff4b66777f98cc484b7facf29622951df32947f87b39aeb515494880b77a  /src/split.rt
+note: this build checks no proof, so no theorem covers it
+ef7217028732a5ea08b725c5520839597c7e74dc33c88d8d85c05304609a6b2b  /tmp/probe
+Detected fok: fok_multiple expected [ERR FokCannotSplit] observed [OK 4 3 3]
+All local SPLIT checks completed. No Rattle verdict requested.

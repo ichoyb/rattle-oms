@@ -1,0 +1,159 @@
+pub mod Split
+
+from Prim.Native.Nat use zero, suc, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌≤◌
+from native.Nat use mul-le-mul_left, dvd-sub, dvd-mul_right_of_dvd, mod-eq-zero_of_dvd, dvd_of_mod-eq-zero
+from native.List use length, take, take-nil
+from native.Bool use leb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+from std.Path use refl, subst, ◌≡◌
+from Slicing.Split use sum, greedy, front, follows, legal, split_bounds_ok
+
+-- The quantity invariant at one transition, with no machine word bound.
+pub preserve : (total sent remaining child : ℕ) →
+  sent + remaining ≡ total → child ≤ remaining →
+  (sent + child) + (remaining - child) ≡ total
+preserve total sent remaining child balance safe = omega
+
+pub bounded : (low high total count : ℕ) → front low high total count ≤ total
+bounded low high total count = grind
+
+-- Induction over an arbitrary output satisfying the mathematical recurrence.
+pub balance : (low high total count : ℕ) (xs : List ℕ) (remaining left : ℕ) →
+  follows low high total count xs remaining left → sum xs + remaining ≡ total
+balance low high total count [] remaining left proof = omega proof.0
+balance low high total count (x ∷ xs) remaining left proof =
+  omega (proof.1, bounded low high total count,
+         balance low high (total - x) (count - 1) xs remaining left proof.2)
+
+pub conserved : (low high total count : ℕ) (xs : List ℕ) →
+  greedy low high total count xs → sum xs ≡ total
+conserved low high total count xs proof = omega (balance low high total count xs 0 0 proof)
+
+pub ten : greedy 3 4 10 3 (4 ∷ 3 ∷ 3 ∷ [])
+ten = (omega, refl, (omega, refl, (omega, refl, (refl, refl))))
+
+pub example : sum (4 ∷ 3 ∷ 3 ∷ []) ≡ 10
+example = refl
+
+-- A mathematical model of emit_three. This file never imports generated MIR.
+abbrev pub three : ℕ → List ℕ
+three total =
+  let first = front 3 4 total 3 in
+  let rest = total - first in
+  let second = front 3 4 rest 2 in
+  first ∷ second ∷ (rest - second) ∷ []
+
+pub three_sum : (total : ℕ) → 9 ≤ total → total ≤ 12 → sum (three total) ≡ total
+three_sum total lo hi = grind
+
+pub three_legal : (total : ℕ) → 9 ≤ total → total ≤ 12 → legal 1 3 4 (three total)
+three_legal total lo hi = (grind, grind, omega, (grind, grind, omega, (grind, grind, omega, tt)))
+
+pub three_greedy : (total : ℕ) → 9 ≤ total → total ≤ 12 → greedy 3 4 total 3 (three total)
+three_greedy total lo hi = (omega, refl, (omega, refl, (omega, grind, (omega, refl))))
+
+-- Unbounded integer implementation, with arbitrary aligned bounds.
+abbrev pub emit : ℕ → ℕ → ℕ → ℕ → List ℕ
+emit low high total zero = []
+emit low high total (suc k) =
+  let x = front low high total (suc k) in
+  x ∷ emit low high (total - x) k
+
+pub feasible_step : (low high total k : ℕ) → low ≤ high →
+  low * (suc k) ≤ total → total ≤ high * (suc k) →
+  let x = front low high total (suc k) in
+  (low ≤ x) × (x ≤ high) × (low * k ≤ total - x) × (total - x ≤ high * k)
+feasible_step low high total k ordered lo hi = (grind, grind, grind, grind)
+
+pub correct : (low high total count : ℕ) → low ≤ high →
+  low * count ≤ total → total ≤ high * count →
+  greedy low high total count (emit low high total count)
+correct low high total zero ordered lo hi = (omega, refl)
+correct low high total (suc k) ordered lo hi =
+  let step = feasible_step low high total k ordered lo hi in
+  let rest = total - front low high total (suc k) in
+  let pred : k ≡ suc k - 1 = omega in
+  (omega, refl, subst (λ n. greedy low high rest n (emit low high rest k)) pred
+                    (correct low high rest k ordered step.2 step.3))
+
+pub emit_sum : (low high total count : ℕ) → low ≤ high →
+  low * count ≤ total → total ≤ high * count → sum (emit low high total count) ≡ total
+emit_sum low high total count ordered lo hi =
+  conserved low high total count (emit low high total count)
+    (correct low high total count ordered lo hi)
+
+pub front_aligned : (inc low high total count : ℕ) →
+  low % inc ≡ 0 → high % inc ≡ 0 → total % inc ≡ 0 → front low high total count % inc ≡ 0
+front_aligned inc low high total count a b c =
+  let reserved = dvd-mul_right_of_dvd inc (dvd_of_mod-eq-zero inc a) (count - 1) in
+  let aligned = mod-eq-zero_of_dvd inc (dvd-sub inc (dvd_of_mod-eq-zero inc c) reserved) in
+  grind aligned
+
+pub emit_legal : (inc low high total count : ℕ) → low ≤ high →
+  low * count ≤ total → total ≤ high * count →
+  low % inc ≡ 0 → high % inc ≡ 0 → total % inc ≡ 0 → legal inc low high (emit low high total count)
+emit_legal inc low high total zero ordered lo hi a b c = tt
+emit_legal inc low high total (suc k) ordered lo hi a b c =
+  let step = feasible_step low high total k ordered lo hi in
+  let hit = front_aligned inc low high total (suc k) a b c in
+  let rest = dvd-sub inc (dvd_of_mod-eq-zero inc c) (dvd_of_mod-eq-zero inc hit) in
+  (step.0, step.1, hit, emit_legal inc low high (total - front low high total (suc k)) k
+     ordered step.2 step.3 a b (mod-eq-zero_of_dvd inc rest))
+
+pub emit_count : (low high total count : ℕ) → length (emit low high total count) ≡ count
+emit_count low high total zero = refl
+emit_count low high total (suc k) =
+  omega (emit_count low high (total - front low high total (suc k)) k)
+
+pub plan_output : (total inc low high count : ℕ) → split_bounds_ok total inc low high count →
+  let xs = emit low high total count in
+  (length xs ≡ count) × (sum xs ≡ total) × legal inc low high xs × greedy low high total count xs
+plan_output total inc low high count h =
+  (emit_count low high total count,
+   emit_sum low high total count h.4 h.8 h.10,
+   emit_legal inc low high total count h.4 h.8 h.10 h.6 h.7 h.5,
+   correct low high total count h.4 h.8 h.10)
+
+-- The closed form depends only on the two capacity constraints.
+abbrev pub ceiling : (low high total count k : ℕ) → ℕ
+ceiling low high total count k =
+  let room = total - low * (count - k) in
+  cond (leb (high * k) room) (high * k) room
+
+pub prefix_optimal : (low high total count k : ℕ) (xs : List ℕ) →
+  low ≤ high → low * count ≤ total → total ≤ high * count →
+  k ≤ count → greedy low high total count xs →
+  sum (take k xs) ≡ ceiling low high total count k
+prefix_optimal low high total count zero xs ordered lo hi limit h = grind
+prefix_optimal low high total count (suc i) [] ordered lo hi limit h = omega h.1
+prefix_optimal low high total zero (suc i) (x ∷ xs) ordered lo hi limit h = omega
+prefix_optimal low high total (suc n) (suc i) (x ∷ xs) ordered lo hi limit h =
+  let step = feasible_step low high total n ordered lo hi in
+  let bound : i ≤ n = omega in
+  let shorter : n - i ≤ n = omega in
+  let suffix : low * (n - i) ≤ low * n = mul-le-mul_left low shorter in
+  let fit : low * n ≤ total - x = omega (h.1, step.2) in
+  let room : total - x ≤ high * n = omega (h.1, step.3) in
+  let pred : suc n - 1 ≡ n = omega in
+  let tail = subst (λ c. greedy low high (total - x) c xs) pred h.2 in
+  let ih = prefix_optimal low high (total - x) n i xs ordered fit room bound tail in
+  grind (h.1, suffix, ih)
+
+pub prefix_constraints : (inc low high k : ℕ) (xs : List ℕ) → legal inc low high xs →
+  (sum (take k xs) ≤ high * k) × (sum (take k xs) + low * (length xs - k) ≤ sum xs)
+prefix_constraints inc low high k [] h = (grind (take-nil {A = ℕ} k), grind (take-nil {A = ℕ} k))
+prefix_constraints inc low high zero (x ∷ xs) h =
+  (omega, grind (h.0, (prefix_constraints inc low high zero xs h.3).1))
+prefix_constraints inc low high (suc k) (x ∷ xs) h =
+  let ih = prefix_constraints inc low high k xs h.3 in
+  (omega (h.1, ih.0), grind ih.1)
+
+pub maximal_prefix : (inc low high total count k : ℕ) (xs ys : List ℕ) →
+  low ≤ high → low * count ≤ total → total ≤ high * count →
+  k ≤ count → greedy low high total count xs → legal inc low high ys →
+  length ys ≡ count → sum ys ≡ total → sum (take k ys) ≤ sum (take k xs)
+maximal_prefix inc low high total count k xs ys ordered lo hi limit h valid size balance =
+  let bound = prefix_constraints inc low high k ys valid in
+  let full = prefix_optimal low high total count k xs ordered lo hi limit h in
+  grind (bound.0, bound.1, full)

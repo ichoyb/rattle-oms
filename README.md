@@ -1,6 +1,6 @@
 # rattle-oms
 
-**SPLIT v0.1.0-rc.1** · A research implementation of quantity-capped order slicing.
+**SPLIT v0.1.0** · A research implementation of quantity-capped order slicing.
 Given a total, a trading increment and size limits, the planner returns an ordered
 list of quantities or a refusal. No market data, credentials or exchange connection
 are involved.
@@ -61,7 +61,7 @@ both data files, the sampling design and per-process medians.
 The timer covers planning, emission and result accumulation. These results
 describe the [frozen experiment](spec/evidence/README.md) on one VM. They
 do not estimate live order latency, establish a cause for the rankings or
-measure NautilusTrader. The candidate adds arithmetic, tooling and documentation.
+measure NautilusTrader. Release v0.1.0 adds arithmetic, tooling and documentation.
 It preserves the measured Rust and Rattle implementation sources.
 
 ## Reproduce the proof

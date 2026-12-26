@@ -7,7 +7,7 @@ and the performance experiment separate. Neither one sends orders.
 
 ## Preparation
 
-Use the [candidate workflow](SPLIT_REPRODUCTION.md#candidate-workflow) to
+Use the [release workflow](SPLIT_REPRODUCTION.md#release-workflow) to
 automate setup. Keep the chosen Docker volume exported throughout. The
 manual commands below remain available for reviewing individual steps.
 

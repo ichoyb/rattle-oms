@@ -17,13 +17,13 @@ including 10,672 plans and 10,121 denials. All five negative controls were detec
 | Capacity and frame | [Probe](../rust/oms-cli/examples/split_probe.rs) tries a buffer one slot short on every accepted plan, checks for an unchanged buffer and then checks the returned count and two tail sentinels on success | Observable writes on these inputs |
 | Arithmetic boundaries | Explicit 4,096 and 4,097 slice cases, full-width quantities, step and display rounding near `u64::MAX` | No general overflow or memory-safety proof |
 
-## Candidate checks
+## Additional arithmetic checks
 
 [Independent AnTT arithmetic](SPLIT_CONSERVATION.md#minimum-count-and-feasibility)
 also covers minimum count, constructive feasibility and impossibility under
 a binding quantity floor. Its preconditions exclude trading policies and
 configuration validation. The [evidence index](evidence/README.md) separates
-the earlier 77-file benchmark from the candidate.
+the earlier 77-file benchmark from the v0.1.0 release tree.
 
 ## Reproduction details
 

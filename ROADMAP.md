@@ -1,7 +1,7 @@
 # Roadmap
 
-The release candidate focuses on the SPLIT quantity planner. Public distribution
-requires a separate review of the candidate and its history.
+Release v0.1.0 focuses on the SPLIT quantity planner. Further verification,
+performance diagnostics and additional modules are tracked as separate follow-ups.
 
 ## Performance follow-up
 

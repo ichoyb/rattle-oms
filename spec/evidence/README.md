@@ -18,7 +18,7 @@ Independent rebuilds can yield different ELF hashes across toolchains.
 | Record | Scope |
 |---|---|
 | [Native report and two raw logs](split-bench-native/README.md) | Original Linux measurements on a single c7i.2xlarge, 4,320 batches |
-| [RC arithmetic check](rc1/antt.txt) | Standalone checker, 38 declarations with no holes and four rejected changes |
+| [v0.1.0 arithmetic check](rc1/antt.txt) | Standalone checker, 38 declarations with no holes and four rejected changes |
 | [Original aggregate gate](split-ready.txt) | Historical macOS correctness and proof run |
 | [Earlier low-memory failure](split-bazel.txt) | A 7 GiB experiment lost a proof worker and produced no verified executable |
 | [Emulated rehearsal](split-bench-c3/README.md) | Protocol checks only, including the original 77-file input list |
@@ -31,7 +31,7 @@ Its 77-file manifest has SHA-256
 `d1dd5900f908579220402e55206d69137fcbca91f928b56c5ddc434efe4b5318`.
 Both native runs predate the additional arithmetic declarations, new
 CLI entry points and CI. The measured Rust and Rattle kernel sources,
-workload lock and measurement driver are unchanged. The RC has its own
+workload lock and measurement driver are unchanged. Release v0.1.0 has its own
 manifest. Do not run historical source manifests against a newer checkout.
 Earlier rehearsal notes refer to internal milestones. Some intermediate
 records remain with the maintainers.

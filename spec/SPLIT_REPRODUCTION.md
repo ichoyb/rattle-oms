@@ -13,7 +13,7 @@ instance is used. The runtime container is isolated because it executes an
 unproved program. No timings from this experiment are benchmarks. All checks
 propagate unexpected failures, including missing tools.
 
-## Candidate workflow
+## Release workflow
 
 For the compact report, `make audit` needs only Python 3.9+ and Make.
 `make quick` also requires Bash and rustc. Run `make doctor` for the Rust
@@ -57,7 +57,7 @@ the historical native data.
 
 ## Full local acceptance
 
-The following manual procedure is an alternative to the candidate setup.
+The following manual procedure is an alternative to the automated setup above.
 
 Use Bash, Python 3.9+, a recent stable Rust toolchain with 2024 edition support,
 Rustup, Git, curl, tar, `shasum` and Docker with Linux amd64 support. The

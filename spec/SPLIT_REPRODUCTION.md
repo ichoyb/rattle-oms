@@ -13,7 +13,51 @@ instance is used. The runtime container is isolated because it executes an
 unproved program. No timings from this experiment are benchmarks. All checks
 propagate unexpected failures, including missing tools.
 
+## Candidate workflow
+
+For the compact report, `make audit` needs only Python 3.9+ and Make.
+`make quick` also requires Bash and rustc. Run `make doctor` for the Rust
+test prerequisites, then `make fetch` to prepare Cargo and `make test` for
+the offline suite. `make ci` runs fetch, test and audit. The hosted workflow
+does not run a proof or a native benchmark.
+
+For full verification, start with a clean checkout and a running Docker
+daemon. Use Rust 1.99.1 via rustup, Clippy, GCC or Clang with C++ support,
+Git, curl, tar and lld on Linux. Select a fresh, project-specific Docker
+volume, keeping its name exported in each shell that uses these commands.
+
+```sh
+export SPLIT_BAZEL_VOLUME=oms-split-review-01
+make doctor-proof
+make prepare
+make arithmetic
+make verify
+```
+
+`make prepare` is network-enabled. It installs the musl target for the active
+toolchain, prepares an isolated upstream Rust 1.100.1 under
+`target/upstream/rustup`, fetches locked Cargo dependencies, builds AnTT,
+runs the upstream fixture and analyzes the Bazel targets. The [archive
+preparer](../reference/prepare_split_tools.py) downloads missing archives and
+checks their SHA-256 before extraction. Existing source trees and container
+images must be trusted. Use a new checkout if a partial installation was
+interrupted. It reuses a local `oms-split-bazel:bookworm` image if present
+and will only reuse volumes bearing its own project label. For an older
+manually created volume, use a new name for setup or follow the manual
+procedure below. No step changes Docker Desktop memory settings.
+
+`make arithmetic` checks the independent theorems without Docker once the
+checker is installed. `make verify` runs the full correctness gate, including
+standalone AnTT and the Rattle proofs. Preserve the run directory and check
+the final success line. `make rehearse` also exercises the proved O3 target
+in a container. Only `make benchmark CPU=N` runs native host measurements,
+after selecting a CPU as described in the [protocol](SPLIT_BENCHMARK.md).
+Use the full release checkout for `make audit`. A benchmark-only tar excludes
+the historical native data.
+
 ## Full local acceptance
+
+The following manual procedure is an alternative to the candidate setup.
 
 Use Bash, Python 3.9+, a recent stable Rust toolchain with 2024 edition support,
 Rustup, Git, curl, tar, `shasum` and Docker with Linux amd64 support. The

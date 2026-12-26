@@ -7,7 +7,7 @@ Clean-room, fixed-point, deterministic pre-trade risk & order slicing kernel ali
 - `spec/SPECIFICATION.md` — Single authoritative behavioral contract: fixed-point semantics, unified rejection priority, invariants, `ROMS0001` wire protocol, frozen configs, and canonical digest ordering.
 - `rust/oms-core/` — Pure, **zero-dependency** deterministic domain kernel (`types`, private `indexing`, `throttler`, `split`, `twap`, and single-commit `risk/{mod,order,admission,ledger}`). Feature `unsafe-unchecked` isolates bounds checks for Experiment A.
 - `rust/oms-cli/` — Modular zero-FFI harness (`main`, `protocol`, `config`, `generate`, `replay`, `digest` using `sha2`, `bench`).
-- `rattle/` — Anthropic Rattle (`3237c149`) Day-0 Bazel skeleton & AnTT contract drafts (`specs/`, `src/`). Requires Linux `x86-64-v3` with Rattle bootstrapped.
+- `rattle/` — SPLIT proofs, standalone AnTT arithmetic and other module drafts. See `spec/VERIFICATION_MATRIX.md` for proof scope and `spec/SPLIT_REPRODUCTION.md` for the pinned setup.
 - `scripts/verify_local.sh` — Local verification gate with isolated `--target-dir` Safe/Unsafe builds, explicit variant assertions, Clippy `-D warnings`, digest parity, and smoke bench.
 
 ## Engineering Constraints
@@ -19,6 +19,8 @@ Clean-room, fixed-point, deterministic pre-trade risk & order slicing kernel ali
 - **Honest verification boundaries**: Never pretend placeholder targets succeeded; clearly distinguish Rust tests/parity from Linux `x86-64-v3` Rattle proof builds (`--define checked=off` + `SHA256(NAME.verdict)`).
 
 ## Common Commands
+
+Use `make quick` for the focused offline check, `make ci` for both workspace configurations and the evidence audit, and `make verify` for the full local gate after preparation. Keep historical measurements bound to their original input manifests. See `spec/evidence/README.md`.
 
 ```bash
 # Full local verification (isolated Safe & Unsafe builds, tests, Clippy, parity, smoke bench)

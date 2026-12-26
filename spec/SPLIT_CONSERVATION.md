@@ -139,7 +139,7 @@ reported a failed sum with total 10 and fields 4, 4, 3. An independent
 Unlike the Rust example using an 11-lot control order, this mutation
 keeps the original 10-lot input.
 
-See the [recorded theorem failure and positive builds](evidence/split-proof-16.txt)
+See the [recorded theorem failure and positive builds](evidence/history/split-proof-16.txt)
 and [reproduction steps](SPLIT_REPRODUCTION.md#rattle-proof-builds).
 The [current gate](evidence/split-ready.txt) also changes FOK rejection
 to a count-limit error and writes 42 into the first available slot before

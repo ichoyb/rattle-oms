@@ -13,8 +13,12 @@ def freeze(dest):
     paths = {Path(line.split("  ", 1)[1]) for line in inputs.splitlines()}
     paths.update(Path(x) for x in ("README.md", "LICENSE", "AGENTS.md", "CLAUDE.md", ".gitignore"))
     paths.update(Path("spec").glob("*.md"))
-    paths.update(p for p in Path("spec/evidence").glob("split-*")
-                 if not p.name.startswith("split-bench"))
+    paths.update(Path(p) for p in ("CHANGELOG.md", "CONTRIBUTING.md", "DEPENDENCIES.md", "ROADMAP.md"))
+    evidence = Path("spec/evidence")
+    paths.update(p for p in evidence.iterdir() if p.is_file() and p.suffix in (".md", ".txt", ".sha256")
+                 and not p.name.startswith("split-bench"))
+    paths.update((evidence / "history").glob("*.txt"))
+    paths.add(evidence / "rc1/antt.txt")
     with tarfile.open(dest, mode="x", format=tarfile.USTAR_FORMAT) as archive:
         for path in sorted(paths):
             if path.is_symlink() or not path.is_file() or path.resolve() != Path.cwd() / path:

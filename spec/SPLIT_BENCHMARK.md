@@ -7,6 +7,10 @@ and the performance experiment separate. Neither one sends orders.
 
 ## Preparation
 
+Use the [candidate workflow](SPLIT_REPRODUCTION.md#candidate-workflow) to
+automate setup. Keep the chosen Docker volume exported throughout. The
+manual commands below remain available for reviewing individual steps.
+
 Use an unpacked clean snapshot or a checkout. On Linux use x86-64-v3, a local Docker
 daemon and a regular user with Docker access. For the rehearsal on Apple Silicon enable
 Linux amd64 emulation with AVX2 exposed. Check that the source and prepared public

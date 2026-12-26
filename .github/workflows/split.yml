@@ -7,18 +7,18 @@ permissions:
 jobs:
   split:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Compare both Rust variants and check mutation controls
-        run: ./scripts/verify_split.sh
-      - name: Check benchmark controls and workload lock
+      - name: Install the experiment's Rust compiler and Clippy
         run: |
-          python3 -B -m unittest discover -s reference -p test_split_bench.py -v
-          python3 -B reference/split_workloads.py "$RUNNER_TEMP/split-workloads"
-      - name: Populate the locked Rust dependencies
-        run: cargo fetch --locked
-      - name: Check SPLIT-only ROMS0001 replay and invalid streams
-        run: ./scripts/verify_split_replay.sh
+          rustup toolchain install 1.99.1 --profile minimal --component clippy --no-self-update
+          rustup override set 1.99.1
+      - name: Test Rust, Clippy, reference models, mutants, replay and workload locks
+        run: |
+          make fetch
+          make test
+      - name: Recompute historical native results offline
+        run: make audit

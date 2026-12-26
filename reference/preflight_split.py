@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 import verify_upstream
-from split_environment import antt_root, proof_limits
+from split_environment import antt_root, bazel_volume, proof_limits
 
 
 TOOLS = Path("target/split-tools")
@@ -40,7 +40,7 @@ def query(*command):
 
 
 def manifest():
-    paths = [Path(name) for name in ("Cargo.toml", "Cargo.lock", "spec/SPECIFICATION.md", ".github/workflows/split.yml")]
+    paths = [Path(name) for name in ("Makefile", "Cargo.toml", "Cargo.lock", "spec/SPECIFICATION.md", ".github/workflows/split.yml")]
     for folder in ("rust", "scripts", "reference", "tests", "rattle"):
         for path in Path(folder).rglob("*"):
             if (path.is_file() and "__pycache__" not in path.parts
@@ -98,7 +98,7 @@ def main():
                 "Docker {{.Architecture}} CPUs={{.NCPU}} MemTotal={{.MemTotal}}"))
     cpus, memory = proof_limits()
     print(f"Proof container limits: CPUs={cpus} memory={memory}")
-    query("docker", "volume", "inspect", "oms-split-proof16", "--format", "{{.Name}}")
+    query("docker", "volume", "inspect", bazel_volume(), "--format", "{{.Name}}")
     for image in ("oms-split-bazel:bookworm", os.environ["RATTLE_IMAGE"]):
         print(image, query("docker", "image", "inspect", image, "--format", "{{.Id}}"))
         # A multi-architecture manifest can have no top-level Architecture field.

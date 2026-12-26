@@ -68,6 +68,13 @@ class BenchControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 workloads.check_pair(base, changed, data)
 
+    def test_volume_name(self):
+        for value in ("unrelated", "oms-split-../data", "oms-split-x:/tmp"):
+            with patch.dict(os.environ, SPLIT_BAZEL_VOLUME=value), self.assertRaises(SystemExit):
+                env.bazel_volume()
+        with patch.dict(os.environ, SPLIT_BAZEL_VOLUME="oms-split-new"):
+            self.assertEqual(env.bazel_volume(), "oms-split-new")
+
     def test_limits(self):
         total = 16 * 1024**3
         self.assertEqual(env.limits(8, total, {}), ("6", "12g"))

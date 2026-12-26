@@ -12,7 +12,7 @@ esac
 
 upstream="$PWD/target/split-proof-16/upstream"
 bazel="$PWD/target/split-tools/downloads/bazel-9.3.1-linux-x86_64"
-volume=oms-split-proof16
+volume=$("${PYTHON:-python3}" -B -c 'from reference.split_environment import bazel_volume; print(bazel_volume())')
 [[ -x "$bazel" && -x "$upstream/rattle/build/rattle" ]] ||
   { echo "Prepare Bazel and Rattle as in spec/SPLIT_REPRODUCTION.md" >&2; exit 2; }
 limits=$("${PYTHON:-python3}" -B reference/split_environment.py)

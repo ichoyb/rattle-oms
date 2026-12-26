@@ -32,6 +32,13 @@ def limits(cpus, memory_bytes, env):
     return cpu, memory
 
 
+def bazel_volume():
+    name = os.environ.get("SPLIT_BAZEL_VOLUME", "oms-split-proof16")
+    if not re.fullmatch(r"oms-split-[a-zA-Z0-9_.-]+", name):
+        raise SystemExit("SPLIT_BAZEL_VOLUME must be an oms-split-* Docker volume name")
+    return name
+
+
 def proof_limits():
     output = subprocess.check_output(
         ["docker", "info", "--format", "{{.NCPU}} {{.MemTotal}}"], text=True)

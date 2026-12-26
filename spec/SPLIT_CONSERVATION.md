@@ -164,3 +164,28 @@ The proof uses the shared mathematical `greedy` and `legal` predicates.
 It applies to every output satisfying the stated premises. The standalone
 checker neither compiles Rust nor proves equivalence to an upstream system.
 Run `./scripts/verify_antt.sh` after preparing the checker.
+
+## Minimum count and feasibility
+
+The [standalone model](../rattle/arithmetic/Lib.antt) takes a positive total
+Q and increment I with I ≤ L ≤ U. Q, L and U are already multiples of I.
+For N = floor((Q − 1) / U) + 1 the quantity constraints have a solution
+exactly when L × N ≤ Q.
+
+- `minimum_count` bounds every legal competitor from below. Its total is at
+  most U times its length. Even (N − 1) × U falls short.
+- `quantity_rejection` derives a contradiction from any legal competitor
+  with total Q when L × N > Q. Extra slices only increase the required floor.
+- `feasible_output` constructs a conserving, aligned greedy list of length N
+  from the quantity test. `feasibility_complete` derives the same guarantee
+  directly from any legal competitor, including longer allocations.
+
+The existing prefix theorem then compares competitors of that minimum length.
+For L = 3 and U = 4, a total of 5 would need two slices costing at least
+6 lots. A total of 10 fits three. A total of 12 fits three exactly.
+The [checker transcript](evidence/rc1/antt.txt) includes deliberately false
+statements for the exact cap, tight floor, shortfall and the 11-lot mistake.
+
+These are natural-number theorems. They neither discharge machine overflow
+obligations nor override FOK, precision, configuration or the 4,096-slice
+policy limit. The separately verified Rattle implementation is unchanged.

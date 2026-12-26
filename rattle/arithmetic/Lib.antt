@@ -1,7 +1,7 @@
 pub mod Split
 
-from Prim.Native.Nat use zero, suc, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌≤◌
-from native.Nat use mul-le-mul_left, dvd-sub, dvd-mul_right_of_dvd, mod-eq-zero_of_dvd, dvd_of_mod-eq-zero
+from Prim.Native.Nat use zero, suc, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Nat use mul-div-le, lt-mul-div-succ, lt_of_mul-lt-mul_left, mul-le-mul_left, dvd-sub, dvd-mul_right_of_dvd, mod-eq-zero_of_dvd, dvd_of_mod-eq-zero
 from native.List use length, take, take-nil
 from native.Bool use leb
 from std.Bool use cond
@@ -157,3 +157,69 @@ maximal_prefix inc low high total count k xs ys ordered lo hi limit h valid size
   let bound = prefix_constraints inc low high k ys valid in
   let full = prefix_optimal low high total count k xs ordered lo hi limit h in
   grind (bound.0, bound.1, full)
+
+-- Quantities are already aligned. Policy checks such as FOK and the 4096 limit are separate.
+abbrev pub fewest : ℕ → ℕ → ℕ
+fewest total high = (total - 1) / high + 1
+
+legal_capacity : (inc low high : ℕ) (ys : List ℕ) → legal inc low high ys →
+  (low * length ys ≤ sum ys) × (sum ys ≤ high * length ys)
+legal_capacity inc low high [] valid = (omega, omega)
+legal_capacity inc low high (y ∷ ys) valid =
+  let tail = legal_capacity inc low high ys valid.3 in
+  (omega (valid.0, tail.0), omega (valid.1, tail.1))
+
+pub minimum_count : (inc low high total : ℕ) (ys : List ℕ) →
+  0 < total → legal inc low high ys → sum ys ≡ total → fewest total high ≤ length ys
+minimum_count inc low high total ys pos valid exact =
+  let cap = legal_capacity inc low high ys valid in
+  let q = (total - 1) / high in
+  let smaller : high * q < high * length ys =
+        omega (mul-div-le (total - 1) high, cap.1) in
+  omega (lt_of_mul-lt-mul_left high smaller)
+
+-- The necessary lower-bound test ranges over every legal list, even longer ones.
+required_minimum : (inc low high total : ℕ) (ys : List ℕ) →
+  0 < total → legal inc low high ys → sum ys ≡ total → low * fewest total high ≤ total
+required_minimum inc low high total ys pos valid exact =
+  let needed = minimum_count inc low high total ys pos valid exact in
+  omega (mul-le-mul_left low needed, (legal_capacity inc low high ys valid).0)
+
+pub quantity_rejection : (inc low high total : ℕ) (ys : List ℕ) →
+  0 < total → total < low * fewest total high → legal inc low high ys → sum ys ≡ total → ⊥
+quantity_rejection inc low high total ys pos short valid exact =
+  omega (required_minimum inc low high total ys pos valid exact)
+
+pub feasible_output : (inc low high total : ℕ) →
+  0 < inc → inc ≤ low → low ≤ high → 0 < total →
+  low % inc ≡ 0 → high % inc ≡ 0 → total % inc ≡ 0 →
+  low * fewest total high ≤ total →
+  let n = fewest total high in
+  let xs = emit low high total n in
+  (length xs ≡ n) × (sum xs ≡ total) × legal inc low high xs × greedy low high total n xs
+feasible_output inc low high total step floor ordered pos a b c lo =
+  let n = fewest total high in
+  let hi : total ≤ high * n = omega (lt-mul-div-succ (total - 1) {b = high} omega) in
+  (emit_count low high total n, emit_sum low high total n ordered lo hi,
+   emit_legal inc low high total n ordered lo hi a b c, correct low high total n ordered lo hi)
+
+-- A feasible competitor is sufficient. No feasibility assumption about the chosen count is needed.
+pub feasibility_complete : (inc low high total : ℕ) (ys : List ℕ) →
+  0 < inc → inc ≤ low → low ≤ high → 0 < total →
+  low % inc ≡ 0 → high % inc ≡ 0 → total % inc ≡ 0 →
+  legal inc low high ys → sum ys ≡ total →
+  let n = fewest total high in
+  let xs = emit low high total n in
+  (length xs ≡ n) × (sum xs ≡ total) × legal inc low high xs × greedy low high total n xs
+feasibility_complete inc low high total ys step floor ordered pos a b c valid exact =
+  feasible_output inc low high total step floor ordered pos a b c
+    (required_minimum inc low high total ys pos valid exact)
+
+pub exact_cap : fewest 12 4 ≡ 3
+exact_cap = refl
+
+pub tight_floor : sum (emit 3 4 10 3) ≡ 10
+tight_floor = refl
+
+pub shortfall : 3 * fewest 5 4 ≡ 6
+shortfall = refl

@@ -1,0 +1,39 @@
+Standalone AnTT arithmetic only. Checker SHA256: a9aa68bd6bbfa69b5bb499f273e19397c75fe2c4dd290f8172ae914f177683d2
+7c2bd03e17015a357c0752e548763ba85aca956b759ee5b9dafe121044582795 rattle/specs/Split.antt
+a258c0fbeeabc5a6afb80a46aed25b249702cb6570a1b45179b5161934b8855b rattle/arithmetic/Lib.antt
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt: 32 declaration(s) admitted, 0 rejected, 0 with holes
+antt-project.json: library `Slicing`: 2 module(s), 38 declaration(s) admitted, 0 not, with 47 module(s) of its dependencies (47 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 657 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 38 declaration(s) admitted, 0 not, in 0.70 s
+Negative control: example with 4 ∷ 4 ∷ 3
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt:37:11: TypeMismatch: in `example`: expected type `sum (4 ∷ 4 ∷ 3 ∷ []) ≡ 10`, but this has type `sum (4 ∷ 4 ∷ 3 ∷ []) ≡ sum (4 ∷ 4 ∷ 3 ∷ [])`
+  computed as far as they go, the two types are `Path ℕ 11 10` (expected) and `Path ℕ 11 11` (found)
+src/Lib.antt: 31 declaration(s) admitted, 1 rejected, 0 with holes
+antt-project.json: library `Slicing`: 2 module(s) (1 with errors), 37 declaration(s) admitted, 1 not, with 47 module(s) of its dependencies (47 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 655 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 1 with errors, 37 declaration(s) admitted, 1 not, in 0.68 s
+Expected rejection confirmed for example (exit 1). No Rattle verdict tested.
+Negative control: exact_cap with fewest 12 4 ≡ 4
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt:219:13: TypeMismatch: in `exact_cap`: expected type `fewest 12 4 ≡ 4`, but this has type `fewest 12 4 ≡ fewest 12 4`
+  computed as far as they go, the two types are `Path ℕ 3 4` (expected) and `Path ℕ 3 3` (found)
+src/Lib.antt: 31 declaration(s) admitted, 1 rejected, 0 with holes
+antt-project.json: library `Slicing`: 2 module(s) (1 with errors), 37 declaration(s) admitted, 1 not, with 47 module(s) of its dependencies (47 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 655 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 1 with errors, 37 declaration(s) admitted, 1 not, in 0.63 s
+Expected rejection confirmed for exact_cap (exit 1). No Rattle verdict tested.
+Negative control: tight_floor with sum (emit 3 4 10 3) ≡ 11
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt:222:15: TypeMismatch: in `tight_floor`: expected type `sum (emit 3 4 10 3) ≡ 11`, but this has type `sum (emit 3 4 10 3) ≡ sum (emit 3 4 10 3)`
+  computed as far as they go, the two types are `Path ℕ 10 11` (expected) and `Path ℕ 10 10` (found)
+src/Lib.antt: 31 declaration(s) admitted, 1 rejected, 0 with holes
+antt-project.json: library `Slicing`: 2 module(s) (1 with errors), 37 declaration(s) admitted, 1 not, with 47 module(s) of its dependencies (47 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 655 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 1 with errors, 37 declaration(s) admitted, 1 not, in 0.64 s
+Expected rejection confirmed for tight_floor (exit 1). No Rattle verdict tested.
+Negative control: shortfall with 3 * fewest 5 4 ≡ 5
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt:225:13: TypeMismatch: in `shortfall`: expected type `3 * fewest 5 4 ≡ 5`, but this has type `3 * fewest 5 4 ≡ 3 * fewest 5 4`
+  computed as far as they go, the two types are `Path ℕ 6 5` (expected) and `Path ℕ 6 6` (found)
+src/Lib.antt: 31 declaration(s) admitted, 1 rejected, 0 with holes
+antt-project.json: library `Slicing`: 2 module(s) (1 with errors), 37 declaration(s) admitted, 1 not, with 47 module(s) of its dependencies (47 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 655 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 1 with errors, 37 declaration(s) admitted, 1 not, in 0.63 s
+Expected rejection confirmed for shortfall (exit 1). No Rattle verdict tested.

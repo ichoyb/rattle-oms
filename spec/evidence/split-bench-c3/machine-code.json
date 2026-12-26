@@ -1,0 +1,31 @@
+{
+  "version": "Apple LLVM version 21.0.0",
+  "flags": [
+    "-d",
+    "-C",
+    "--no-show-raw-insn"
+  ],
+  "functions": {
+    "safe": {
+      "elf_sha256": "e04d5b499df661ac48b2397a27bda0dacefd634750ce949aaa5b462a01853cf5",
+      "symbol": "0000000000029bb0 <oms_cli::bench::run_split::<oms_cli::write_out>>:",
+      "assembly_sha256": "05511b7040a20e86a600cfae9ecff57189a4439bde0f9ce966810d493579cd10",
+      "instructions": 587,
+      "conditional_moves": 0
+    },
+    "unchecked": {
+      "elf_sha256": "9e871129ed1aa110367af3171458a17da94fd9ac57097e7a24486c2ed914569d",
+      "symbol": "0000000000029ab0 <oms_cli::bench::run_split::<oms_cli::write_out>>:",
+      "assembly_sha256": "d52418c4c1682b23a8fedc757459d903dae73c8bc4d61742848d5ba7be134380",
+      "instructions": 558,
+      "conditional_moves": 1
+    },
+    "optimized/split_replay/split_bench": {
+      "elf_sha256": "c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46",
+      "symbol": "0000000000004000 <split_bench::main>:",
+      "assembly_sha256": "3d78ddcbdfbc2d2335913b01c532c67927377b69969f13eece28e7fafac997ae",
+      "instructions": 1066,
+      "conditional_moves": 31
+    }
+  }
+}

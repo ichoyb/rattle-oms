@@ -1,0 +1,237 @@
+Empty project output directory split3
+Empty project output directory split_kernel
+Empty project output directory split_replay
+Rebuilding kernel
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping:
+Loading:
+Loading: 0 packages loaded
+Analyzing: target //split_kernel:split_kernel (1 packages loaded)
+Analyzing: target //split_kernel:split_kernel (5 packages loaded, 6 targets configured)
+Analyzing: target //split_kernel:split_kernel (5 packages loaded, 6 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (10 packages loaded, 31 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (41 packages loaded, 283 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (55 packages loaded, 4501 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (112 packages loaded, 4507 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (134 packages loaded, 4799 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (166 packages loaded, 7154 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (175 packages loaded, 8169 targets configured)
+
+INFO: Analyzed target //split_kernel:split_kernel (175 packages loaded, 8300 targets configured).
+[1 / 1] no actions running
+[34 / 70] [Prepa] Running the bodies step of //split_kernel:split_kernel
+[39 / 70] checking cached actions
+[64 / 70] [Prepa] Checking the contracts of //split_kernel:split_kernel
+[64 / 70] Checking the contracts of //split_kernel:split_kernel; 1s local
+[68 / 70] checking cached actions
+[68 / 70] Checking the theorem of //split_kernel:split_kernel; 0s local
+[69 / 70] [Prepa] Checking the typing of //split_kernel:split_kernel
+INFO: Found 1 target...
+Target //split_kernel:split_kernel up-to-date:
+  bazel-bin/external/rattle+/library/core/core.rtb
+  bazel-bin/external/rattle+/library/os/os.rtb
+  bazel-bin/external/rattle+/library/access/access.rtb
+  bazel-bin/external/rattle+/library/global/global.rtb
+  bazel-bin/external/rattle+/library/alloc/alloc.rtb
+  bazel-bin/external/rattle+/library/heap/heap.rtb
+  bazel-bin/external/rattle+/library/std/std.rtb
+  bazel-bin/split_kernel/split_kernel.rtb
+  bazel-bin/external/rattle+/library/core/core.rts
+  bazel-bin/external/rattle+/library/os/os.rts
+  bazel-bin/external/rattle+/library/access/access.rts
+  bazel-bin/external/rattle+/library/global/global.rts
+  bazel-bin/external/rattle+/library/alloc/alloc.rts
+  bazel-bin/external/rattle+/library/heap/heap.rts
+  bazel-bin/external/rattle+/library/std/std.rts
+  bazel-bin/split_kernel/split_kernel.rts
+  bazel-bin/external/rattle+/library/core/core.rtg
+  bazel-bin/external/rattle+/library/os/os.rtg
+  bazel-bin/external/rattle+/library/access/access.rtg
+  bazel-bin/external/rattle+/library/global/global.rtg
+  bazel-bin/external/rattle+/library/alloc/alloc.rtg
+  bazel-bin/external/rattle+/library/heap/heap.rtg
+  bazel-bin/external/rattle+/library/std/std.rtg
+  bazel-bin/split_kernel/split_kernel.rtg
+  bazel-bin/external/rattle+/library/core/core.rto
+  bazel-bin/external/rattle+/library/os/os.rto
+  bazel-bin/external/rattle+/library/access/access.rto
+  bazel-bin/external/rattle+/library/global/global.rto
+  bazel-bin/external/rattle+/library/alloc/alloc.rto
+  bazel-bin/external/rattle+/library/heap/heap.rto
+  bazel-bin/external/rattle+/library/std/std.rto
+  bazel-bin/split_kernel/split_kernel.rto
+  bazel-bin/split_kernel/split_kernel.rti
+  bazel-bin/split_kernel/split_kernel.rtc
+  bazel-bin/external/rattle+/library/core/core.tests.theorem
+  bazel-bin/external/rattle+/library/core/core.typing
+  bazel-bin/external/rattle+/library/os/os.tests.theorem
+  bazel-bin/external/rattle+/library/os/os.typing
+  bazel-bin/external/rattle+/library/access/access.tests.theorem
+  bazel-bin/external/rattle+/library/access/access.typing
+  bazel-bin/external/rattle+/library/global/global.tests.theorem
+  bazel-bin/external/rattle+/library/global/global.typing
+  bazel-bin/external/rattle+/library/alloc/alloc.tests.theorem
+  bazel-bin/external/rattle+/library/alloc/alloc.typing
+  bazel-bin/external/rattle+/library/heap/heap.tests.theorem
+  bazel-bin/external/rattle+/library/heap/heap.typing
+  bazel-bin/external/rattle+/library/std/std.tests.theorem
+  bazel-bin/external/rattle+/library/std/std.typing
+  bazel-bin/split_kernel/split_kernel.tests.theorem
+  bazel-bin/split_kernel/split_kernel.typing
+INFO: Elapsed time: 32.974s, Critical Path: 12.91s
+INFO: 9 processes: 61 action cache hit, 1 internal, 8 local.
+INFO: Build completed successfully, 9 total actions
+c89434960b42318d2d8c25519430e1a1c32719f28130f7c7c9d9b05da81ad135  bazel-bin/split_kernel/split_kernel.theorem
+074cc925bff19a8bd4dde746cf78223aec35f642d68cc9914f98f837154229e7  bazel-bin/split_kernel/split_kernel.typing
+Library theorem and typing checked. No executable verdict requested.
+Rebuilding split3
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+INFO: Checking for file changes...
+Computing main repo mapping:
+Loading:
+Loading: 0 packages loaded
+Analyzing: target //split3:split3 (1 packages loaded, 0 targets configured)
+Analyzing: target //split3:split3 (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //split3:split3 (1 packages loaded, 4 targets configured).
+[8 / 12] Checking the theorem of //split3:split3; 1s local
+[9 / 12] [Prepa] Checking the verdict of //split3:split3
+[9 / 12] Checking the verdict of //split3:split3; 1s local
+[10 / 12] [Prepa] RattlePublish split3/split3
+INFO: Found 1 target...
+Target //split3:split3 up-to-date:
+  bazel-bin/split3/split3
+INFO: Elapsed time: 10.328s, Critical Path: 7.21s
+INFO: 9 processes: 3 action cache hit, 4 internal, 5 local.
+INFO: Build completed successfully, 9 total actions
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3.verdict
+5c47f50a93ba1b5cc5f5a9075d9959798cd3667cd481943850fdb87b8bffd6ee  bazel-bin/split3/split3.theorem
+split3(10): 4 3 3. Binary and verdict match. Scope: emit_three only.
+Rebuilding replay
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+Computing main repo mapping:
+Loading:
+Loading: 0 packages loaded
+Analyzing: target //split_replay:split_replay (1 packages loaded, 0 targets configured)
+Analyzing: target //split_replay:split_replay (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //split_replay:split_replay (1 packages loaded, 4 targets configured).
+[6 / 10] Checking the theorem of //split_replay:split_replay; 1s local
+[7 / 10] [Prepa] Checking the verdict of //split_replay:split_replay
+[7 / 10] Checking the verdict of //split_replay:split_replay; 1s local
+[8 / 10] [Prepa] RattlePublish split_replay/split_replay
+INFO: Found 1 target...
+Target //split_replay:split_replay up-to-date:
+  bazel-bin/split_replay/split_replay
+INFO: Elapsed time: 9.487s, Critical Path: 8.49s
+INFO: 9 processes: 1 action cache hit, 4 internal, 5 local.
+INFO: Build completed successfully, 9 total actions
+be095d20a42fb8ec626f9e812cd5c1babd674989d1918fb0fdbe44c17bd5540b  bazel-bin/split_replay/split_replay
+be095d20a42fb8ec626f9e812cd5c1babd674989d1918fb0fdbe44c17bd5540b  bazel-bin/split_replay/split_replay.verdict
+78aa68a30e68625eee7687ff3593d9d86ab0aa86b8333bbbb3ea6e5782fe536a  bazel-bin/split_replay/split_replay.theorem
+Generated 4108 tag-13 records, SHA256 b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab
+input_sha256=b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab records=4108 accepted=2491 denied=1617 slices_emitted=72363
+decision_digest=c1159b348084655be85e11e587d96788f4df990c0b6f454dea0d375869310a6a
+output_digest=e4c3f10766ed49d06795aa3cfd4117115cafdc7e5af4bc7a4b53293dc9440b3f
+step_acc=0x88e1464a197e3d1f
+Rattle: exact 677504-byte trace, both digests and all step accumulators match
+Rejected 14 malformed streams per binary. Smoke: 1 warmup + 3 repetitions.
+Rebuilding bench
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+Computing main repo mapping:
+Loading:
+Loading: 0 packages loaded
+Analyzing: target //split_replay:split_bench (0 packages loaded, 0 targets configured)
+Analyzing: target //split_replay:split_bench (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //split_replay:split_bench (0 packages loaded, 2 targets configured).
+SUBCOMMAND: # _binary rule target //split_replay:split_bench [action 'Checking the theorem of //split_replay:split_bench', configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2, execution platform: @@platforms//host:host, mnemonic: RattleTheorem]
+(cd /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main && \
+  exec env - \
+    GLIBC_TUNABLES='glibc.malloc.top_pad=67108864:glibc.malloc.hugetlb=1:glibc.malloc.tcache_count=1000' \
+  bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name split_bench --output bazel-out/k8-fastbuild/bin/split_replay/split_bench.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/external/rattle+/bazel/logic.hashes --logic 'std=external/rattle+/antt/lib/src' --logic 'native=external/rattle+/antt/lib/native/src' --logic 'collections=external/rattle+/antt/port/collections/src' --logic 'seplogic=external/rattle+/antt/port/seplogic/src' --logic 'RattleIntegers=external/rattle+/logic/semantics/integers/src' --logic 'RattleTrees=external/rattle+/logic/semantics/trees/src' --logic 'RattleIeee=external/rattle+/logic/semantics/ieee/src' --logic 'RattleLanguage=external/rattle+/logic/semantics/language/src' --logic 'RattleTypeCheck=external/rattle+/logic/guarantees/typecheck/src' --logic 'RattleMemory=external/rattle+/logic/semantics/memory/src' --logic 'RattleDenotation=external/rattle+/logic/semantics/denotation/src' --logic 'RattleMachine=external/rattle+/logic/semantics/machine/src' --logic 'RattleGuarantees=external/rattle+/logic/guarantees/src' --logic 'RattleLinuxInputs=external/rattle+/logic/linux/inputs/src' --logic 'RattleAssembly=external/rattle+/logic/assembly/src' --logic 'RattleRoutines=external/rattle+/logic/routines/src' --logic 'RattleCallTable=external/rattle++call_table+call_table/src' --logic 'RattleLinux=external/rattle+/logic/linux/calls/src' --logic 'RattleAssertions=external/rattle+/logic/assertions/src' --logic 'RattleTriples=external/rattle+/logic/triples/src' --logic 'RattleOwnership=external/rattle+/logic/ownership/src' --logic 'RattleSpecs=external/rattle+/logic/specs/src' --logic 'RattleLinuxSignatures=external/rattle+/logic/linux/signatures/src' --logic 'RattleDescriptions=external/rattle+/logic/descriptions/src' --logic 'RattleGenerated=external/rattle+/logic/generated/src' --logic 'RattleSep=external/rattle+/logic/sep/src' --logic 'RattleTypes=external/rattle+/logic/types/src' --logic 'RattleContracts=external/rattle+/logic/contracts/src' --logic 'RattleStatements=external/rattle+/logic/statements/src' --logic 'RattleCoroutines=external/rattle+/logic/coroutines/src' --logic 'RattleTyping=external/rattle+/logic/typing/src' --logic 'RattleFutures=external/rattle+/logic/futures/src' --logic 'RattleGlue=external/rattle+/logic/glue/src' --logic 'reals=external/rattle+/antt/lib/reals/src' --logic 'RattleFloats=external/rattle+/logic/floats/src' --logic 'RattleForeign=external/rattle+/logic/foreign/src' --logic 'RattleSwapping=external/rattle+/logic/swapping/src' --logic 'text=external/rattle+/antt/lib/native-text/src' --logic 'RattleChecker=external/rattle+/logic/checker/src' --logic 'RattleLinuxDescriptors=external/rattle+/logic/linux/descriptors/src' --logic 'RattleReordering=external/rattle+/logic/reordering/src' --checked-logic bazel-out/k8-fastbuild/bin/external/rattle+/bazel/checked_logic --interface bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.rti --interface bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.rti --interface bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.rti --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/os/os.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/access/access.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/global/global.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/alloc/alloc.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/heap/heap.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.contracts --contracts bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.contracts --antt 'Lib.antt=split_replay/proofs/Lib.antt' --untracked split_replay/src/main.rt)
+# Configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2
+# Execution platform: @@platforms//host:host
+# Runner: local
+SUBCOMMAND: # _library rule target //split_replay:split_bench.tests [action 'Checking the theorem of //split_replay:split_bench.tests', configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2, execution platform: @@platforms//host:host, mnemonic: RattleTheorem]
+(cd /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main && \
+  exec env - \
+    GLIBC_TUNABLES='glibc.malloc.top_pad=67108864:glibc.malloc.hugetlb=1:glibc.malloc.tcache_count=1000' \
+  bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name split_bench --tests --output bazel-out/k8-fastbuild/bin/split_replay/split_bench.tests.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/external/rattle+/bazel/logic.hashes --logic 'std=external/rattle+/antt/lib/src' --logic 'native=external/rattle+/antt/lib/native/src' --logic 'collections=external/rattle+/antt/port/collections/src' --logic 'seplogic=external/rattle+/antt/port/seplogic/src' --logic 'RattleIntegers=external/rattle+/logic/semantics/integers/src' --logic 'RattleTrees=external/rattle+/logic/semantics/trees/src' --logic 'RattleIeee=external/rattle+/logic/semantics/ieee/src' --logic 'RattleLanguage=external/rattle+/logic/semantics/language/src' --logic 'RattleTypeCheck=external/rattle+/logic/guarantees/typecheck/src' --logic 'RattleMemory=external/rattle+/logic/semantics/memory/src' --logic 'RattleDenotation=external/rattle+/logic/semantics/denotation/src' --logic 'RattleMachine=external/rattle+/logic/semantics/machine/src' --logic 'RattleGuarantees=external/rattle+/logic/guarantees/src' --logic 'RattleLinuxInputs=external/rattle+/logic/linux/inputs/src' --logic 'RattleAssembly=external/rattle+/logic/assembly/src' --logic 'RattleRoutines=external/rattle+/logic/routines/src' --logic 'RattleCallTable=external/rattle++call_table+call_table/src' --logic 'RattleLinux=external/rattle+/logic/linux/calls/src' --logic 'RattleAssertions=external/rattle+/logic/assertions/src' --logic 'RattleTriples=external/rattle+/logic/triples/src' --logic 'RattleOwnership=external/rattle+/logic/ownership/src' --logic 'RattleSpecs=external/rattle+/logic/specs/src' --logic 'RattleLinuxSignatures=external/rattle+/logic/linux/signatures/src' --logic 'RattleDescriptions=external/rattle+/logic/descriptions/src' --logic 'RattleGenerated=external/rattle+/logic/generated/src' --logic 'RattleSep=external/rattle+/logic/sep/src' --logic 'RattleTypes=external/rattle+/logic/types/src' --logic 'RattleContracts=external/rattle+/logic/contracts/src' --logic 'RattleStatements=external/rattle+/logic/statements/src' --logic 'RattleCoroutines=external/rattle+/logic/coroutines/src' --logic 'RattleTyping=external/rattle+/logic/typing/src' --logic 'RattleFutures=external/rattle+/logic/futures/src' --logic 'RattleGlue=external/rattle+/logic/glue/src' --logic 'reals=external/rattle+/antt/lib/reals/src' --logic 'RattleFloats=external/rattle+/logic/floats/src' --logic 'RattleForeign=external/rattle+/logic/foreign/src' --logic 'RattleSwapping=external/rattle+/logic/swapping/src' --logic 'text=external/rattle+/antt/lib/native-text/src' --logic 'RattleChecker=external/rattle+/logic/checker/src' --logic 'RattleLinuxDescriptors=external/rattle+/logic/linux/descriptors/src' --logic 'RattleReordering=external/rattle+/logic/reordering/src' --checked-logic bazel-out/k8-fastbuild/bin/external/rattle+/bazel/checked_logic --interface bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.rti --interface bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.rti --interface bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.rti --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/os/os.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/access/access.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/global/global.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/alloc/alloc.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/heap/heap.contracts --contracts bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.contracts --contracts bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.contracts --antt 'Lib.antt=split_replay/proofs/Lib.antt' --untracked split_replay/src/main.rt)
+# Configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2
+# Execution platform: @@platforms//host:host
+# Runner: local
+SUBCOMMAND: # _binary rule target //split_replay:split_bench [action 'Running the bodies step of //split_replay:split_bench', configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2, execution platform: @@platforms//host:host, mnemonic: RattleBodies]
+(cd /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main && \
+  exec env - \
+    GLIBC_TUNABLES='glibc.malloc.top_pad=67108864:glibc.malloc.hugetlb=1:glibc.malloc.tcache_count=1000' \
+  bazel-out/k8-fastbuild/bin/external/rattle+/rattle bodies --crate-name split_bench --threads 1 --output bazel-out/k8-fastbuild/bin/split_replay/split_bench.rtb --interface bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.rti --interface bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.rti --interface bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.rti --codegen-interface bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.rtc --codegen-interface bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.rtc --codegen-interface bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.rtc --export-output bazel-out/k8-fastbuild/bin/split_replay/split_bench.rtg split_replay/src/main.rt)
+# Configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2
+# Execution platform: @@platforms//host:host
+# Runner: local
+[6 / 10] Checking the theorem of //split_replay:split_bench; 1s local
+[7 / 10] [Prepa] Checking the verdict of //split_replay:split_bench
+SUBCOMMAND: # _binary rule target //split_replay:split_bench [action 'Checking the verdict of //split_replay:split_bench', configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2, execution platform: @@platforms//host:host, mnemonic: RattleVerdict]
+(cd /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main && \
+  exec env - \
+    GLIBC_TUNABLES='glibc.malloc.top_pad=67108864:glibc.malloc.hugetlb=1:glibc.malloc.tcache_count=1000' \
+  bazel-out/k8-fastbuild/bin/external/rattle+/rattle verdict --crate-name split_bench --output bazel-out/k8-fastbuild/bin/split_replay/split_bench.verdict --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/external/rattle+/bazel/linux_logic.hashes --logic 'std=external/rattle+/antt/lib/src' --logic 'native=external/rattle+/antt/lib/native/src' --logic 'collections=external/rattle+/antt/port/collections/src' --logic 'seplogic=external/rattle+/antt/port/seplogic/src' --logic 'RattleIntegers=external/rattle+/logic/semantics/integers/src' --logic 'RattleTrees=external/rattle+/logic/semantics/trees/src' --logic 'RattleIeee=external/rattle+/logic/semantics/ieee/src' --logic 'RattleLanguage=external/rattle+/logic/semantics/language/src' --logic 'RattleTypeCheck=external/rattle+/logic/guarantees/typecheck/src' --logic 'RattleMemory=external/rattle+/logic/semantics/memory/src' --logic 'RattleDenotation=external/rattle+/logic/semantics/denotation/src' --logic 'RattleMachine=external/rattle+/logic/semantics/machine/src' --logic 'RattleGuarantees=external/rattle+/logic/guarantees/src' --logic 'RattleLinuxInputs=external/rattle+/logic/linux/inputs/src' --logic 'RattleAssembly=external/rattle+/logic/assembly/src' --logic 'RattleRoutines=external/rattle+/logic/routines/src' --logic 'RattleCallTable=external/rattle++call_table+call_table/src' --logic 'RattleLinux=external/rattle+/logic/linux/calls/src' --logic 'RattleAssertions=external/rattle+/logic/assertions/src' --logic 'RattleTriples=external/rattle+/logic/triples/src' --logic 'RattleOwnership=external/rattle+/logic/ownership/src' --logic 'RattleSpecs=external/rattle+/logic/specs/src' --logic 'RattleLinuxSignatures=external/rattle+/logic/linux/signatures/src' --logic 'RattleDescriptions=external/rattle+/logic/descriptions/src' --logic 'RattleGenerated=external/rattle+/logic/generated/src' --logic 'RattleSep=external/rattle+/logic/sep/src' --logic 'RattleTypes=external/rattle+/logic/types/src' --logic 'RattleContracts=external/rattle+/logic/contracts/src' --logic 'RattleStatements=external/rattle+/logic/statements/src' --logic 'RattleCoroutines=external/rattle+/logic/coroutines/src' --logic 'RattleTyping=external/rattle+/logic/typing/src' --logic 'RattleFutures=external/rattle+/logic/futures/src' --logic 'RattleGlue=external/rattle+/logic/glue/src' --logic 'reals=external/rattle+/antt/lib/reals/src' --logic 'RattleFloats=external/rattle+/logic/floats/src' --logic 'RattleForeign=external/rattle+/logic/foreign/src' --logic 'RattleSwapping=external/rattle+/logic/swapping/src' --logic 'text=external/rattle+/antt/lib/native-text/src' --logic 'RattleChecker=external/rattle+/logic/checker/src' --logic 'RattleLinuxDescriptors=external/rattle+/logic/linux/descriptors/src' --logic 'RattleReordering=external/rattle+/logic/reordering/src' --logic 'RattleLinuxHost=external/rattle+/logic/linux/host/src' --checked-logic bazel-out/k8-fastbuild/bin/external/rattle+/bazel/checked_linux_logic -O3 --no-fallback --bodies bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.rtb --bodies bazel-out/k8-fastbuild/bin/external/rattle+/library/os/os.rtb --bodies bazel-out/k8-fastbuild/bin/external/rattle+/library/access/access.rtb --bodies bazel-out/k8-fastbuild/bin/external/rattle+/library/global/global.rtb --bodies bazel-out/k8-fastbuild/bin/external/rattle+/library/alloc/alloc.rtb --bodies bazel-out/k8-fastbuild/bin/external/rattle+/library/heap/heap.rtb --bodies bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.rtb --bodies bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.rtb --bodies bazel-out/k8-fastbuild/bin/split_replay/split_bench.rtb bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.theorem bazel-out/k8-fastbuild/bin/external/rattle+/library/os/os.theorem bazel-out/k8-fastbuild/bin/external/rattle+/library/access/access.theorem bazel-out/k8-fastbuild/bin/external/rattle+/library/global/global.theorem bazel-out/k8-fastbuild/bin/external/rattle+/library/alloc/alloc.theorem bazel-out/k8-fastbuild/bin/external/rattle+/library/heap/heap.theorem bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.theorem bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.typing bazel-out/k8-fastbuild/bin/split_replay/split_bench.theorem)
+# Configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2
+# Execution platform: @@platforms//host:host
+# Runner: local
+[7 / 10] Checking the verdict of //split_replay:split_bench; 1s local
+[8 / 10] [Prepa] RattlePublish split_replay/split_bench
+SUBCOMMAND: # _binary rule target //split_replay:split_bench [action 'RattlePublish split_replay/split_bench', configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2, execution platform: @@platforms//host:host, mnemonic: RattlePublish]
+(cd /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main && \
+  exec env - \
+  /bin/bash -c 'cp "$1" "$2"' '' bazel-out/k8-fastbuild/bin/split_replay/split_bench.verdict bazel-out/k8-fastbuild/bin/split_replay/split_bench)
+# Configuration: 060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2
+# Execution platform: @@platforms//host:host
+# Runner: local
+INFO: Found 1 target...
+Target //split_replay:split_bench up-to-date:
+  bazel-bin/split_replay/split_bench
+INFO: Elapsed time: 9.425s, Critical Path: 8.75s
+INFO: 9 processes: 1 action cache hit, 4 internal, 5 local.
+INFO: Build completed successfully, 9 total actions
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  bazel-bin/split_replay/split_bench
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  bazel-bin/split_replay/split_bench.verdict
+f267aeec61c6b09ebf9e0504d1133da9a596238adf779ad08d0202d52c21ff32  bazel-bin/split_replay/split_bench.theorem
+Generated 4108 tag-13 records, SHA256 b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab
+input_sha256=b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab records=4108 accepted=2491 denied=1617 slices_emitted=72363
+decision_digest=c1159b348084655be85e11e587d96788f4df990c0b6f454dea0d375869310a6a
+output_digest=e4c3f10766ed49d06795aa3cfd4117115cafdc7e5af4bc7a4b53293dc9440b3f
+step_acc=0x88e1464a197e3d1f
+Rattle: exact 677504-byte trace, both digests and all step accumulators match
+Rejected 14 malformed streams per binary. Smoke: 1 warmup + 3 repetitions.
+c89434960b42318d2d8c25519430e1a1c32719f28130f7c7c9d9b05da81ad135  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.theorem
+074cc925bff19a8bd4dde746cf78223aec35f642d68cc9914f98f837154229e7  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split_kernel/split_kernel.typing
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split3/split3
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split3/split3.verdict
+5c47f50a93ba1b5cc5f5a9075d9959798cd3667cd481943850fdb87b8bffd6ee  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split3/split3.theorem
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split_replay/split_bench
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split_replay/split_bench.verdict
+f267aeec61c6b09ebf9e0504d1133da9a596238adf779ad08d0202d52c21ff32  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split_replay/split_bench.theorem
+be095d20a42fb8ec626f9e812cd5c1babd674989d1918fb0fdbe44c17bd5540b  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split_replay/split_replay
+be095d20a42fb8ec626f9e812cd5c1babd674989d1918fb0fdbe44c17bd5540b  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split_replay/split_replay.verdict
+78aa68a30e68625eee7687ff3593d9d86ab0aa86b8333bbbb3ea6e5782fe536a  /store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin/split_replay/split_replay.theorem
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+2820456448

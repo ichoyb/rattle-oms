@@ -82,8 +82,9 @@ flags and rejects the known Apple emulation environment. An operator still
 needs to confirm native execution. Affinity restricts the process and its
 children but cannot reserve the host core, stabilize frequency or remove
 scheduler and VM noise. Avoid competing jobs. Reproduce across fresh runs
-before drawing speed conclusions. Neither native timing nor cold Linux setup
-has been validated by an Apple Silicon rehearsal.
+before drawing speed conclusions. The [native Linux report](evidence/split-bench-native/README.md)
+records a cold setup and two native runs on one host. The Apple Silicon
+rehearsal only exercises the protocol.
 
 ## What is timed
 
@@ -123,7 +124,7 @@ The additional profiles are synthetic and make no claim about real order flow.
 | ordinary | 200,000 | 200,000 | 899,992 | 1–8 slices |
 | ordinary_constrained | 200,000 | 200,000 | 899,992 | Same ordinary orders with tighter floors |
 | fanout | 16,384 | 16,384 | 2,088,466 | 64–192 slices |
-| fanout_constrained | 16,384 | 16,384 | Same high fan-out orders with tighter floors |
+| fanout_constrained | 16,384 | 16,384 | 2,088,466 | Same high fan-out orders with tighter floors |
 | denied | 200,000 | 0 | 0 | Precision, zero quantity, FOK, slice limit, infeasible minimum |
 | boundary | 1,024 | 512 | 2,097,152 | Alternate 4,096 and 4,097 required slices |
 

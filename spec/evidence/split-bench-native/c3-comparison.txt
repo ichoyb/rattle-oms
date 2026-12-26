@@ -1,0 +1,83 @@
+safe same native ELF in both runs
+Changed sections from rehearsal ['.comment', '.data.rel.ro', '.eh_frame', '.eh_frame_hdr', '.rela.dyn', '.strtab', '.symtab', '.text']
+C3 run_split 2724 46a20dabf95de221178ed8c64ae7b1f9c173a0082cd470d89ffaa4918d71091c
+EC2 run_split 2724 46a20dabf95de221178ed8c64ae7b1f9c173a0082cd470d89ffaa4918d71091c
+Byte differences in run_split 0
+unchecked same native ELF in both runs
+Changed sections from rehearsal ['.comment', '.data.rel.ro', '.eh_frame', '.eh_frame_hdr', '.rela.dyn', '.strtab', '.symtab', '.text']
+C3 run_split 2664 632a431acf9373115585d0ee51537581d80d15c0e22d568bce16c236d9cbdf40
+EC2 run_split 2664 eff02173718e41b5a81956d2d160dbdba9b0f67da0e8a9ddc0b3252d85e938f2
+Byte differences in run_split 20
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd split3/split3
+5c47f50a93ba1b5cc5f5a9075d9959798cd3667cd481943850fdb87b8bffd6ee split3/split3.theorem
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd split3/split3.verdict
+c89434960b42318d2d8c25519430e1a1c32719f28130f7c7c9d9b05da81ad135 split_kernel/split_kernel.theorem
+074cc925bff19a8bd4dde746cf78223aec35f642d68cc9914f98f837154229e7 split_kernel/split_kernel.typing
+be095d20a42fb8ec626f9e812cd5c1babd674989d1918fb0fdbe44c17bd5540b split_replay/split_replay
+78aa68a30e68625eee7687ff3593d9d86ab0aa86b8333bbbb3ea6e5782fe536a split_replay/split_replay.theorem
+be095d20a42fb8ec626f9e812cd5c1babd674989d1918fb0fdbe44c17bd5540b split_replay/split_replay.verdict
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46 split_replay/split_bench
+f267aeec61c6b09ebf9e0504d1133da9a596238adf779ad08d0202d52c21ff32 split_replay/split_bench.theorem
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46 split_replay/split_bench.verdict
+11 matching Rattle artifacts
+safe 0 changed assembly lines in run_split with the same local LLVM objdump
+All changed lines agree after dropping RIP displacements and comments.
+
+unchecked 13 changed assembly lines in run_split with the same local LLVM objdump
+All changed lines agree after dropping RIP displacements and comments.
+--- C3/unchecked
+
++++ EC2/unchecked
+
+@@ -41 +41 @@
+
+-   29b74:      	callq	*0x5bf26(%rip)          # 0x85aa0 <gettid+0x85aa0>
++   29b74:      	callq	*0x5bffe(%rip)          # 0x85b78 <gettid+0x85b78>
+@@ -65 +65 @@
+
+-   29bee:      	callq	*0x5beac(%rip)          # 0x85aa0 <gettid+0x85aa0>
++   29bee:      	callq	*0x5bf84(%rip)          # 0x85b78 <gettid+0x85b78>
+@@ -123 +123 @@
+
+-   29d09:      	callq	*0x5bdc1(%rip)          # 0x85ad0 <gettid+0x85ad0>
++   29d09:      	callq	*0x5be91(%rip)          # 0x85ba0 <gettid+0x85ba0>
+@@ -425 +425 @@
+
+-   2a274:      	callq	*0x5b8ee(%rip)          # 0x85b68 <gettid+0x85b68>
++   2a274:      	callq	*0x5b8be(%rip)          # 0x85b38 <gettid+0x85b38>
+@@ -437 +437 @@
+
+-   2a2b9:      	callq	*0x5b7f1(%rip)          # 0x85ab0 <gettid+0x85ab0>
++   2a2b9:      	callq	*0x5b8c9(%rip)          # 0x85b88 <gettid+0x85b88>
+@@ -456 +456 @@
+
+-   2a336:      	callq	*0x5b82c(%rip)          # 0x85b68 <gettid+0x85b68>
++   2a336:      	callq	*0x5b7fc(%rip)          # 0x85b38 <gettid+0x85b38>
+@@ -466 +466 @@
+
+-   2a36c:      	movq	0x5b7f5(%rip), %r15     # 0x85b68 <gettid+0x85b68>
++   2a36c:      	movq	0x5b7c5(%rip), %r15     # 0x85b38 <gettid+0x85b38>
+@@ -516 +516 @@
+
+-   2a478:      	callq	*0x5b632(%rip)          # 0x85ab0 <gettid+0x85ab0>
++   2a478:      	callq	*0x5b70a(%rip)          # 0x85b88 <gettid+0x85b88>
+@@ -526 +526 @@
+
+-   2a4a9:      	callq	*0x5b601(%rip)          # 0x85ab0 <gettid+0x85ab0>
++   2a4a9:      	callq	*0x5b6d9(%rip)          # 0x85b88 <gettid+0x85b88>
+@@ -530 +530 @@
+
+-   2a4bc:      	callq	*0x5b5ee(%rip)          # 0x85ab0 <gettid+0x85ab0>
++   2a4bc:      	callq	*0x5b6c6(%rip)          # 0x85b88 <gettid+0x85b88>
+@@ -534 +534 @@
+
+-   2a4d2:      	callq	*0x5b5d8(%rip)          # 0x85ab0 <gettid+0x85ab0>
++   2a4d2:      	callq	*0x5b6b0(%rip)          # 0x85b88 <gettid+0x85b88>
+@@ -548 +548 @@
+
+-   2a504:      	callq	*0x5b5de(%rip)          # 0x85ae8 <gettid+0x85ae8>
++   2a504:      	callq	*0x5b5a6(%rip)          # 0x85ab0 <gettid+0x85ab0>
+@@ -551 +551 @@
+
+-   2a512:      	callq	*0x5b5d0(%rip)          # 0x85ae8 <gettid+0x85ae8>
++   2a512:      	callq	*0x5b598(%rip)          # 0x85ab0 <gettid+0x85ab0>

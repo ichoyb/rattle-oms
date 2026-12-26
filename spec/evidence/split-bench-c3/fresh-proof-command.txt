@@ -1,0 +1,32 @@
+set -euo pipefail
+project="$PWD"
+root="$PWD/target/split-bench/frozen.jRAFs8Ji"
+clean="$root/clean"
+bazel="$project/target/split-tools/downloads/bazel-9.3.1-linux-x86_64"
+upstream="$project/target/split-proof-16/upstream"
+bin=/store/user/a0a9019cb8f57c253f8e2b4f9aaa9485/execroot/_main/bazel-out/k8-fastbuild/bin
+docker run --rm --network=none --pull=never --platform=linux/amd64 --cap-drop=ALL --security-opt=no-new-privileges \
+  --cpus 6 --memory 12g --pids-limit 768 --user 65534:65534 -e HOME=/store -e SPLIT_BAZEL_CACHE=/store/user \
+  --tmpfs /tree/rattle-oms:rw,exec,uid=65534,gid=65534,size=64m --workdir /tree/rattle-oms \
+  -v "$bazel:/usr/local/bin/bazel:ro" -v "$upstream:/tree/rattle:ro" -v "$clean/rattle:/inputs/rattle:ro" \
+  -v "$clean/scripts/verify_rattle_proof.sh:/inputs/scripts/verify_rattle_proof.sh:ro" \
+  -v "$clean/reference:/inputs/reference:ro" -v oms-split-proof16:/store:rw -e "BIN=$bin" \
+  --tmpfs "$bin/split3:rw,exec,uid=65534,gid=65534,size=128m" \
+  --tmpfs "$bin/split_replay:rw,exec,uid=65534,gid=65534,size=128m" \
+  --tmpfs "$bin/split_kernel:rw,exec,uid=65534,gid=65534,size=128m" \
+  --entrypoint /bin/bash oms-split-bazel:bookworm -ec '
+    trap "cat /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.peak" EXIT
+    cp -R /inputs/{rattle,scripts,reference} .
+    cd rattle
+    for name in split3 split_kernel split_replay; do
+      [[ -d "$BIN/$name" && -z "$(ls -A "$BIN/$name")" ]]
+      echo "Empty project output directory $name"
+    done
+    for mode in kernel split3 replay bench; do
+      echo "Rebuilding $mode"
+      ../scripts/verify_rattle_proof.sh "$mode"
+    done
+    test -s "$BIN/split_replay/split_bench.verdict"
+    sha256sum "$BIN"/split_kernel/split_kernel.{theorem,typing} "$BIN"/split3/split3{,.verdict,.theorem} "$BIN"/split_replay/{split_bench,split_replay}{,.verdict,.theorem}
+    bazel --ignore_all_rc_files --host_jvm_args=-Xmx820m --host_jvm_args=-XX:+UseSerialGC --output_user_root=/store/user shutdown
+  ' 2>&1 | tee "$root/fresh-proof.log"

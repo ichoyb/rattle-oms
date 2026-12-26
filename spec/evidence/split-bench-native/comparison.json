@@ -1,0 +1,902 @@
+{
+  "runs": [
+    {
+      "run": 1,
+      "folder": "run.wkoMI5fm",
+      "results_sha256": "dac1b94f45aa9ff6206bbd711622b655759311f1c6779095813b13c2be0594cd",
+      "code_sha256": "d0290edfdb32f06b1b6b6e1b72ef8bc76a585e48f82bfd1114751e2714cc3f9c",
+      "monitor_samples": 12,
+      "activity": [
+        {
+          "cpu": 1,
+          "ticks": 1198,
+          "idle_ticks": 14,
+          "steal_ticks": 0,
+          "busy_pct": 98.8313856427379,
+          "max_sample_busy_pct": 100.0
+        },
+        {
+          "cpu": 5,
+          "ticks": 1200,
+          "idle_ticks": 1200,
+          "steal_ticks": 0,
+          "busy_pct": 0.0,
+          "max_sample_busy_pct": 0.0
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "folder": "run.tny6YMwS",
+      "results_sha256": "6bd4ae8d0ee492d69918e6cde7c172606125e498a2963ff8c35c9c8bffb75f8d",
+      "code_sha256": "d0290edfdb32f06b1b6b6e1b72ef8bc76a585e48f82bfd1114751e2714cc3f9c",
+      "monitor_samples": 12,
+      "activity": [
+        {
+          "cpu": 1,
+          "ticks": 1199,
+          "idle_ticks": 14,
+          "steal_ticks": 0,
+          "busy_pct": 98.83236030025022,
+          "max_sample_busy_pct": 99.01
+        },
+        {
+          "cpu": 5,
+          "ticks": 1201,
+          "idle_ticks": 1201,
+          "steal_ticks": 0,
+          "busy_pct": 0.0,
+          "max_sample_busy_pct": 0.0
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "profile": "ordinary",
+      "variant": "rust-safe",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 4501313,
+        "min_ns": 4126603,
+        "p50_ns": 4235415,
+        "p95_ns": 4382056,
+        "p99_ns": 4480738,
+        "profile": "ordinary",
+        "requests_per_second": 47091321.25020653,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4245131.5,
+          4200996.5,
+          4245925.5,
+          4235102.0,
+          4266348.0,
+          4209877.0
+        ],
+        "median_of_process_medians_ns": 4240116.75
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 4409508,
+        "min_ns": 4138532,
+        "p50_ns": 4254512,
+        "p95_ns": 4357736,
+        "p99_ns": 4389346,
+        "profile": "ordinary",
+        "requests_per_second": 46969514.956896015,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4226340.5,
+          4217976.5,
+          4257544.0,
+          4286671.0,
+          4301176.0,
+          4252758.0
+        ],
+        "median_of_process_medians_ns": 4255151.0
+      },
+      "change_p50_pct": 0.450888519779058
+    },
+    {
+      "profile": "ordinary",
+      "variant": "rust-unsafe-unchecked",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 5162925,
+        "min_ns": 4879734,
+        "p50_ns": 4981486,
+        "p95_ns": 5076979,
+        "p99_ns": 5154860,
+        "profile": "ordinary",
+        "requests_per_second": 40095009.13364308,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          5023454.5,
+          4985956.5,
+          5009731.0,
+          4950739.5,
+          4993636.0,
+          4956197.5
+        ],
+        "median_of_process_medians_ns": 4989796.25
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 5215382,
+        "min_ns": 4882238,
+        "p50_ns": 4990727,
+        "p95_ns": 5109745,
+        "p99_ns": 5180585,
+        "profile": "ordinary",
+        "requests_per_second": 40051155.07080649,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          4983780.5,
+          4983036.5,
+          4996367.0,
+          4979017.0,
+          5001485.0,
+          5014939.0
+        ],
+        "median_of_process_medians_ns": 4990073.75
+      },
+      "change_p50_pct": 0.18550689493055383
+    },
+    {
+      "profile": "ordinary",
+      "variant": "rattle-proved-o3",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 3723972,
+        "min_ns": 3407641,
+        "p50_ns": 3519458,
+        "p95_ns": 3627235,
+        "p99_ns": 3662311,
+        "profile": "ordinary",
+        "requests_per_second": 56723651.128416,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          3513232.0,
+          3493923.5,
+          3553631.0,
+          3555159.0,
+          3514884.0,
+          3519417.5
+        ],
+        "median_of_process_medians_ns": 3517150.75
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 3689968,
+        "min_ns": 3388439,
+        "p50_ns": 3520132,
+        "p95_ns": 3639799,
+        "p99_ns": 3682142,
+        "profile": "ordinary",
+        "requests_per_second": 56781693.799582176,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          3513686.0,
+          3479693.0,
+          3549194.5,
+          3523863.5,
+          3515902.0,
+          3527900.0
+        ],
+        "median_of_process_medians_ns": 3519882.75
+      },
+      "change_p50_pct": 0.019150676041590486
+    },
+    {
+      "profile": "ordinary_constrained",
+      "variant": "rust-safe",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 4963681,
+        "min_ns": 4703079,
+        "p50_ns": 4801657,
+        "p95_ns": 4902761,
+        "p99_ns": 4960091,
+        "profile": "ordinary_constrained",
+        "requests_per_second": 41628458.4630591,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4803788.0,
+          4821325.0,
+          4805038.5,
+          4783386.5,
+          4786370.0,
+          4799941.0
+        ],
+        "median_of_process_medians_ns": 4801864.5
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 5070729,
+        "min_ns": 4676371,
+        "p50_ns": 4803621,
+        "p95_ns": 4923332,
+        "p99_ns": 5008003,
+        "profile": "ordinary_constrained",
+        "requests_per_second": 41561380.36184775,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4812024.0,
+          4843512.0,
+          4763845.0,
+          4812006.0,
+          4784147.5,
+          4801949.5
+        ],
+        "median_of_process_medians_ns": 4806977.75
+      },
+      "change_p50_pct": 0.0409025467666746
+    },
+    {
+      "profile": "ordinary_constrained",
+      "variant": "rust-unsafe-unchecked",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 5439939,
+        "min_ns": 5164841,
+        "p50_ns": 5271921,
+        "p95_ns": 5381145,
+        "p99_ns": 5436154,
+        "profile": "ordinary_constrained",
+        "requests_per_second": 37926626.54777575,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          5235575.0,
+          5302523.0,
+          5276777.5,
+          5251108.0,
+          5273461.5,
+          5287140.0
+        ],
+        "median_of_process_medians_ns": 5275119.5
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 5465012,
+        "min_ns": 5136808,
+        "p50_ns": 5255281,
+        "p95_ns": 5383580,
+        "p99_ns": 5463570,
+        "profile": "ordinary_constrained",
+        "requests_per_second": 37955999.88353202,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          5308550.5,
+          5285198.5,
+          5276646.0,
+          5222268.5,
+          5265888.5,
+          5222576.5
+        ],
+        "median_of_process_medians_ns": 5271267.25
+      },
+      "change_p50_pct": -0.3156344717608617
+    },
+    {
+      "profile": "ordinary_constrained",
+      "variant": "rattle-proved-o3",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 3718686,
+        "min_ns": 3383195,
+        "p50_ns": 3497812,
+        "p95_ns": 3635021,
+        "p99_ns": 3668086,
+        "profile": "ordinary_constrained",
+        "requests_per_second": 57006200.657080546,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          3519802.0,
+          3486832.5,
+          3516417.0,
+          3498148.0,
+          3473728.5,
+          3482382.5
+        ],
+        "median_of_process_medians_ns": 3492490.25
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 3679316,
+        "min_ns": 3398109,
+        "p50_ns": 3508300,
+        "p95_ns": 3642207,
+        "p99_ns": 3664143,
+        "profile": "ordinary_constrained",
+        "requests_per_second": 56914375.33166111,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          3512178.5,
+          3527904.0,
+          3530741.5,
+          3476224.5,
+          3499488.5,
+          3493316.0
+        ],
+        "median_of_process_medians_ns": 3505833.5
+      },
+      "change_p50_pct": 0.2998445885599388
+    },
+    {
+      "profile": "fanout",
+      "variant": "rust-safe",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 5072852,
+        "min_ns": 4725642,
+        "p50_ns": 4813206,
+        "p95_ns": 4907478,
+        "p99_ns": 4926025,
+        "profile": "fanout",
+        "requests_per_second": 3399116.8869296703,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4825177.0,
+          4791462.5,
+          4859971.0,
+          4831967.5,
+          4801806.5,
+          4796665.5
+        ],
+        "median_of_process_medians_ns": 4813491.75
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 4956110,
+        "min_ns": 4721474,
+        "p50_ns": 4810706,
+        "p95_ns": 4903615,
+        "p99_ns": 4933728,
+        "profile": "fanout",
+        "requests_per_second": 3404164.0225084764,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4800486.5,
+          4781589.5,
+          4853486.5,
+          4800683.0,
+          4801234.5,
+          4801221.5
+        ],
+        "median_of_process_medians_ns": 4800952.25
+      },
+      "change_p50_pct": -0.05194043221918854
+    },
+    {
+      "profile": "fanout",
+      "variant": "rust-unsafe-unchecked",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 4405986,
+        "min_ns": 4179845,
+        "p50_ns": 4282790,
+        "p95_ns": 4373476,
+        "p99_ns": 4404922,
+        "profile": "fanout",
+        "requests_per_second": 3819221.5623869197,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          4338793.0,
+          4253606.0,
+          4267362.0,
+          4279835.5,
+          4273504.5,
+          4267535.5
+        ],
+        "median_of_process_medians_ns": 4270520.0
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 4497863,
+        "min_ns": 4197234,
+        "p50_ns": 4301509,
+        "p95_ns": 4375259,
+        "p99_ns": 4449312,
+        "profile": "fanout",
+        "requests_per_second": 3809092.273886715,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          4303414.5,
+          4331800.5,
+          4302987.5,
+          4291805.0,
+          4251402.5,
+          4284809.0
+        ],
+        "median_of_process_medians_ns": 4297396.25
+      },
+      "change_p50_pct": 0.4370748974383609
+    },
+    {
+      "profile": "fanout",
+      "variant": "rattle-proved-o3",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 4930491,
+        "min_ns": 4684127,
+        "p50_ns": 4754878,
+        "p95_ns": 4865449,
+        "p99_ns": 4914105,
+        "profile": "fanout",
+        "requests_per_second": 3433646.325986119,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          4751862.0,
+          4759910.5,
+          4755130.0,
+          4765032.0,
+          4740048.5,
+          4790162.5
+        ],
+        "median_of_process_medians_ns": 4757520.25
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 5079827,
+        "min_ns": 4673068,
+        "p50_ns": 4772134,
+        "p95_ns": 4879678,
+        "p99_ns": 4942229,
+        "profile": "fanout",
+        "requests_per_second": 3427935.2005940736,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          4772478.5,
+          4757066.5,
+          4777819.5,
+          4742022.5,
+          4773928.0,
+          4830240.0
+        ],
+        "median_of_process_medians_ns": 4773203.25
+      },
+      "change_p50_pct": 0.36291151949638945
+    },
+    {
+      "profile": "fanout_constrained",
+      "variant": "rust-safe",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 5294479,
+        "min_ns": 4957503,
+        "p50_ns": 5075578,
+        "p95_ns": 5182051,
+        "p99_ns": 5239497,
+        "profile": "fanout_constrained",
+        "requests_per_second": 3228806.6042706077,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4983144.0,
+          5109741.5,
+          5064514.5,
+          5071697.0,
+          5088474.5,
+          5088972.5
+        ],
+        "median_of_process_medians_ns": 5080085.75
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 5255170,
+        "min_ns": 4959833,
+        "p50_ns": 5066683,
+        "p95_ns": 5180435,
+        "p99_ns": 5231660,
+        "profile": "fanout_constrained",
+        "requests_per_second": 3229184.050438341,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          5083542.0,
+          5053318.5,
+          5002538.0,
+          5120621.5,
+          5071835.0,
+          5107195.5
+        ],
+        "median_of_process_medians_ns": 5077688.5
+      },
+      "change_p50_pct": -0.1752509763420007
+    },
+    {
+      "profile": "fanout_constrained",
+      "variant": "rust-unsafe-unchecked",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 4692705,
+        "min_ns": 4443948,
+        "p50_ns": 4540335,
+        "p95_ns": 4619029,
+        "p99_ns": 4683317,
+        "profile": "fanout_constrained",
+        "requests_per_second": 3609431.205372661,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          4557923.5,
+          4531291.5,
+          4510890.0,
+          4510099.0,
+          4536912.5,
+          4562681.5
+        ],
+        "median_of_process_medians_ns": 4534102.0
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 4692821,
+        "min_ns": 4433000,
+        "p50_ns": 4553142,
+        "p95_ns": 4636929,
+        "p99_ns": 4656820,
+        "profile": "fanout_constrained",
+        "requests_per_second": 3601561.003236536,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          4568592.0,
+          4505156.0,
+          4570108.0,
+          4543350.5,
+          4541360.0,
+          4580725.5
+        ],
+        "median_of_process_medians_ns": 4555971.25
+      },
+      "change_p50_pct": 0.28207169735272597
+    },
+    {
+      "profile": "fanout_constrained",
+      "variant": "rattle-proved-o3",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 4933450,
+        "min_ns": 4696742,
+        "p50_ns": 4779748,
+        "p95_ns": 4876189,
+        "p99_ns": 4921638,
+        "profile": "fanout_constrained",
+        "requests_per_second": 3424818.587329119,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          4775730.0,
+          4794407.0,
+          4760293.0,
+          4768367.5,
+          4801129.5,
+          4798317.5
+        ],
+        "median_of_process_medians_ns": 4785068.5
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 4955799,
+        "min_ns": 4688949,
+        "p50_ns": 4775824,
+        "p95_ns": 4884663,
+        "p99_ns": 4928402,
+        "profile": "fanout_constrained",
+        "requests_per_second": 3427069.981784208,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          4768836.5,
+          4728822.0,
+          4784957.5,
+          4802209.5,
+          4754964.5,
+          4799499.5
+        ],
+        "median_of_process_medians_ns": 4776897.0
+      },
+      "change_p50_pct": -0.08209637830278727
+    },
+    {
+      "profile": "denied",
+      "variant": "rust-safe",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 2893302,
+        "min_ns": 2682934,
+        "p50_ns": 2766215,
+        "p95_ns": 2856009,
+        "p99_ns": 2884660,
+        "profile": "denied",
+        "requests_per_second": 72052275.43892872,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          2773054.0,
+          2801356.0,
+          2766785.5,
+          2756407.5,
+          2753850.5,
+          2769030.5
+        ],
+        "median_of_process_medians_ns": 2767908.0
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 2889563,
+        "min_ns": 2663022,
+        "p50_ns": 2751157,
+        "p95_ns": 2836911,
+        "p99_ns": 2864841,
+        "profile": "denied",
+        "requests_per_second": 72508169.29905863,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          2741206.0,
+          2758073.0,
+          2777348.5,
+          2755858.0,
+          2748958.0,
+          2729810.0
+        ],
+        "median_of_process_medians_ns": 2752408.0
+      },
+      "change_p50_pct": -0.544353927659269
+    },
+    {
+      "profile": "denied",
+      "variant": "rust-unsafe-unchecked",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 3041946,
+        "min_ns": 2844297,
+        "p50_ns": 2949734,
+        "p95_ns": 3023955,
+        "p99_ns": 3039550,
+        "profile": "denied",
+        "requests_per_second": 67733177.66593406,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          2927723.5,
+          2972350.0,
+          2948339.0,
+          2952998.0,
+          2953141.5,
+          2944654.0
+        ],
+        "median_of_process_medians_ns": 2950668.5
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 3083492,
+        "min_ns": 2851693,
+        "p50_ns": 2941462,
+        "p95_ns": 3014240,
+        "p99_ns": 3078167,
+        "profile": "denied",
+        "requests_per_second": 67954171.89900813,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          2929778.5,
+          2958137.5,
+          2915376.5,
+          2935605.0,
+          2958257.5,
+          2950375.5
+        ],
+        "median_of_process_medians_ns": 2942990.25
+      },
+      "change_p50_pct": -0.2804320660778181
+    },
+    {
+      "profile": "denied",
+      "variant": "rattle-proved-o3",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 3251058,
+        "min_ns": 2878419,
+        "p50_ns": 2995059,
+        "p95_ns": 3068547,
+        "p99_ns": 3160524,
+        "profile": "denied",
+        "requests_per_second": 66802669.10732445,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          2997631.5,
+          2975634.5,
+          3035903.0,
+          2995320.0,
+          2998207.5,
+          2943242.5
+        ],
+        "median_of_process_medians_ns": 2996475.75
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 3151117,
+        "min_ns": 2869447,
+        "p50_ns": 2979249,
+        "p95_ns": 3077484,
+        "p99_ns": 3119519,
+        "profile": "denied",
+        "requests_per_second": 66930956.56300837,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          2990768.5,
+          3006613.5,
+          2977870.5,
+          2954384.0,
+          2972911.5,
+          2973440.5
+        ],
+        "median_of_process_medians_ns": 2975655.5
+      },
+      "change_p50_pct": -0.5278694009032914
+    },
+    {
+      "profile": "boundary",
+      "variant": "rust-safe",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 4982347,
+        "min_ns": 4708276,
+        "p50_ns": 4802980,
+        "p95_ns": 4894575,
+        "p99_ns": 4941448,
+        "profile": "boundary",
+        "requests_per_second": 213140.80797794924,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4807034.5,
+          4788008.0,
+          4799366.0,
+          4787233.5,
+          4828497.0,
+          4798780.5
+        ],
+        "median_of_process_medians_ns": 4799073.25
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 4997015,
+        "min_ns": 4671592,
+        "p50_ns": 4804303,
+        "p95_ns": 4895194,
+        "p99_ns": 4941394,
+        "profile": "boundary",
+        "requests_per_second": 213062.40931398992,
+        "samples": 120,
+        "variant": "rust-safe",
+        "process_medians_ns": [
+          4809388.0,
+          4803219.5,
+          4800010.5,
+          4806768.5,
+          4832351.0,
+          4784959.5
+        ],
+        "median_of_process_medians_ns": 4804994.0
+      },
+      "change_p50_pct": 0.027545398898176643
+    },
+    {
+      "profile": "boundary",
+      "variant": "rust-unsafe-unchecked",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 4189569,
+        "min_ns": 3976953,
+        "p50_ns": 4056434,
+        "p95_ns": 4162747,
+        "p99_ns": 4187426,
+        "profile": "boundary",
+        "requests_per_second": 251771.2557580458,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          4081916.5,
+          4040278.5,
+          4041296.5,
+          4082502.5,
+          4090710.5,
+          4021545.0
+        ],
+        "median_of_process_medians_ns": 4061606.5
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 4181284,
+        "min_ns": 3982231,
+        "p50_ns": 4075054,
+        "p95_ns": 4160561,
+        "p99_ns": 4180810,
+        "profile": "boundary",
+        "requests_per_second": 251164.0923222708,
+        "samples": 120,
+        "variant": "rust-unsafe-unchecked",
+        "process_medians_ns": [
+          4046401.5,
+          4042195.5,
+          4074226.0,
+          4046314.0,
+          4080481.0,
+          4133028.0
+        ],
+        "median_of_process_medians_ns": 4060313.75
+      },
+      "change_p50_pct": 0.45902386184515365
+    },
+    {
+      "profile": "boundary",
+      "variant": "rattle-proved-o3",
+      "run_a": {
+        "event": "batch_summary",
+        "max_ns": 5636149,
+        "min_ns": 5203459,
+        "p50_ns": 5315856,
+        "p95_ns": 5444881,
+        "p99_ns": 5514547,
+        "profile": "boundary",
+        "requests_per_second": 192332.80487203036,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          5326523.5,
+          5289853.0,
+          5308798.0,
+          5351056.5,
+          5345525.0,
+          5301649.5
+        ],
+        "median_of_process_medians_ns": 5317660.75
+      },
+      "run_b": {
+        "event": "batch_summary",
+        "max_ns": 5577148,
+        "min_ns": 5213402,
+        "p50_ns": 5321895,
+        "p95_ns": 5433424,
+        "p99_ns": 5465898,
+        "profile": "boundary",
+        "requests_per_second": 192364.17152620366,
+        "samples": 120,
+        "variant": "rattle-proved-o3",
+        "process_medians_ns": [
+          5328821.0,
+          5339380.5,
+          5308938.0,
+          5290341.5,
+          5342533.5,
+          5295528.5
+        ],
+        "median_of_process_medians_ns": 5318879.5
+      },
+      "change_p50_pct": 0.11360352876375046
+    }
+  ]
+}

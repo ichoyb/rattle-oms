@@ -1,0 +1,140 @@
+[excerpt from evidence/setup.log]
+Docker x86_64 CPUs=8 MemTotal=16462782464
+rattle-src.tar.gz: OK
+compiler.tar.gz: OK
+bazel-9.3.1-linux-x86_64: OK
+target/split-proof-16/upstream/rattle/build/rattle: OK
+    Finished `release` profile [optimized] target(s) in 13m 08s
+INFO: Analyzed 4 targets (177 packages loaded, 8310 targets configured).
+Bazel target analysis only. No compilation or proof.
+
+[excerpt from evidence/gate.log]
++ cargo test --offline --locked --workspace
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
++ cargo clippy --offline --locked --workspace --all-targets -- -D warnings
++ cargo test --offline --locked --workspace --features oms-cli/unsafe-unchecked
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
++ cargo clippy --offline --locked --workspace --features oms-cli/unsafe-unchecked --all-targets -- -D warnings
+Source manifest SHA256 d1dd5900f908579220402e55206d69137fcbca91f928b56c5ddc434efe4b5318
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+Standalone AnTT SHA256 b3530a19be0e50fc2db1b342eadc8260704c294dd0c1966d523ab9643529afd4
+Proof container limits: CPUs=6 memory=12g
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+safe: 20793 exact matches
+unsafe-unchecked: 20793 exact matches
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt: 22 declaration(s) admitted, 0 rejected, 0 with holes
+src/Split.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+Expected rejection confirmed (exit 1). No Rattle verdict tested.
+NautilusTrader bfa6e5455c894e4245c638418c55aa827bfc5635
+ten: local [OK 4 3 3] upstream [OK 4 3 3]
+eleven: local [OK 4 4 3] upstream [OK 4 4 3]
+uncapped: local [OK 17] upstream [DENIED VALIDATION_FAILED: instrument has no maximum quantity, set max_child_qty]
+766 comparisons: 548 identical ordered plans, 217 shared denials (status only), 1 known difference (uncapped)
+split3(10): 4 3 3
+20793 exact matches vs Python: 10672 plans, 521740 slices, 10121 denials, 10672 short-buffer and tail checks
+Rejected 14 malformed streams per binary. Smoke: 1 warmup + 3 repetitions.
+Proof container limits: CPUs=6 memory=12g network=none
+cgroup cpu.max 600000 100000 memory.max 12884901888
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3
+d873bcddf5c347d989ce48823f7452ac8c8d42e98fa80c9b3402ccbb922c88cd  bazel-bin/split3/split3.verdict
+5c47f50a93ba1b5cc5f5a9075d9959798cd3667cd481943850fdb87b8bffd6ee  bazel-bin/split3/split3.theorem
+split3(10): 4 3 3. Binary and verdict match. Scope: emit_three only.
+c89434960b42318d2d8c25519430e1a1c32719f28130f7c7c9d9b05da81ad135  bazel-bin/split_kernel/split_kernel.theorem
+074cc925bff19a8bd4dde746cf78223aec35f642d68cc9914f98f837154229e7  bazel-bin/split_kernel/split_kernel.typing
+Library theorem and typing checked. No executable verdict requested.
+be095d20a42fb8ec626f9e812cd5c1babd674989d1918fb0fdbe44c17bd5540b  bazel-bin/split_replay/split_replay
+be095d20a42fb8ec626f9e812cd5c1babd674989d1918fb0fdbe44c17bd5540b  bazel-bin/split_replay/split_replay.verdict
+78aa68a30e68625eee7687ff3593d9d86ab0aa86b8333bbbb3ea6e5782fe536a  bazel-bin/split_replay/split_replay.theorem
+Rejected 14 malformed streams per binary. Smoke: 1 warmup + 3 repetitions.
+Expected theorem failure for [4,4,3] with total 10 (Bazel exit 1).
+Expected theorem failures for the FOK denial and short-buffer write (Bazel exit 1).
+max 1768
+oom 0
+oom_kill 0
+oom_group_kill 0
+12884901888
+Source hashes unchanged across all stages.
+SPLIT local acceptance passed. No native performance claim.
+
+[excerpt from evidence/core-1.log]
+CPU CORE SOCKET ONLINE
+  0    0      0    yes
+  1    1      0    yes
+  2    2      0    yes
+  3    3      0    yes
+  4    0      0    yes
+  5    1      0    yes
+  6    2      0    yes
+  7    3      0    yes
+{"0": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "1": {"busy_pct": 0.0, "delta": [0, 0, 0, 799, 0, 0, 0, 0], "steal_ticks": 0}, "2": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "3": {"busy_pct": 0.0, "delta": [0, 0, 0, 799, 0, 0, 0, 0], "steal_ticks": 0}, "4": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "5": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "6": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "7": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}}
+2026-12-26T16:40:31.168802+00:00 Selected 1 sibling 5 max permitted pre-run busy=1% and steal=0 ticks
+
+[excerpt from project/target/split-bench/run.wkoMI5fm/run.log]
+2026-12-26T16:40:31Z
+./scripts/verify_split_bench.sh --native 1
+Rattle flags: --define checked=off --nofetch --lockfile_mode=error -O3 --no-fallback
+Source manifest SHA256 d1dd5900f908579220402e55206d69137fcbca91f928b56c5ddc434efe4b5318
+Rattle 3237c1496bb7566637d2bacf51c67d8c984d4e56, unofficial Abreto prebuilt
+Proof container limits: CPUs=6 memory=12g
+Proof container limits: CPUs=6 memory=12g network=none
+cgroup cpu.max 600000 100000 memory.max 12884901888
+c89434960b42318d2d8c25519430e1a1c32719f28130f7c7c9d9b05da81ad135  bazel-bin/split_kernel/split_kernel.theorem
+074cc925bff19a8bd4dde746cf78223aec35f642d68cc9914f98f837154229e7  bazel-bin/split_kernel/split_kernel.typing
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  bazel-bin/split_replay/split_bench
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  bazel-bin/split_replay/split_bench.verdict
+f267aeec61c6b09ebf9e0504d1133da9a596238adf779ad08d0202d52c21ff32  bazel-bin/split_replay/split_bench.theorem
+oom 0
+oom_kill 0
+oom_group_kill 0
+Disassembly: GNU objdump (GNU Binutils for Ubuntu) 2.42 -d -C --no-show-raw-insn
+Source hashes unchanged across all stages.
+Validated 108 process medians, 108 warmups and 2160 measured batches. native
+results.jsonl SHA256 dac1b94f45aa9ff6206bbd711622b655759311f1c6779095813b13c2be0594cd
+SPLIT --native completed. Batch durations only.
+
+[excerpt from evidence/audit-1.txt]
+Validated 108 process medians, 108 warmups and 2160 measured batches. native
+results.jsonl SHA256 dac1b94f45aa9ff6206bbd711622b655759311f1c6779095813b13c2be0594cd
+
+[excerpt from evidence/core-2.log]
+CPU CORE SOCKET ONLINE
+  0    0      0    yes
+  1    1      0    yes
+  2    2      0    yes
+  3    3      0    yes
+  4    0      0    yes
+  5    1      0    yes
+  6    2      0    yes
+  7    3      0    yes
+{"0": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "1": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "2": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "3": {"busy_pct": 0.125, "delta": [0, 0, 1, 800, 0, 0, 0, 0], "steal_ticks": 0}, "4": {"busy_pct": 0.125, "delta": [0, 0, 1, 800, 0, 0, 0, 0], "steal_ticks": 0}, "5": {"busy_pct": 0.0, "delta": [0, 0, 0, 800, 0, 0, 0, 0], "steal_ticks": 0}, "6": {"busy_pct": 0.125, "delta": [0, 0, 1, 800, 0, 0, 0, 0], "steal_ticks": 0}, "7": {"busy_pct": 0.0, "delta": [0, 0, 0, 799, 0, 0, 0, 0], "steal_ticks": 0}}
+2026-12-26T16:41:42.877736+00:00 Selected 1 sibling 5 max permitted pre-run busy=1% and steal=0 ticks
+
+[excerpt from project/target/split-bench/run.tny6YMwS/run.log]
+2026-12-26T16:41:42Z
+./scripts/verify_split_bench.sh --native 1
+Rattle flags: --define checked=off --nofetch --lockfile_mode=error -O3 --no-fallback
+Source manifest SHA256 d1dd5900f908579220402e55206d69137fcbca91f928b56c5ddc434efe4b5318
+Rattle 3237c1496bb7566637d2bacf51c67d8c984d4e56, unofficial Abreto prebuilt
+Proof container limits: CPUs=6 memory=12g
+Proof container limits: CPUs=6 memory=12g network=none
+cgroup cpu.max 600000 100000 memory.max 12884901888
+c89434960b42318d2d8c25519430e1a1c32719f28130f7c7c9d9b05da81ad135  bazel-bin/split_kernel/split_kernel.theorem
+074cc925bff19a8bd4dde746cf78223aec35f642d68cc9914f98f837154229e7  bazel-bin/split_kernel/split_kernel.typing
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  bazel-bin/split_replay/split_bench
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  bazel-bin/split_replay/split_bench.verdict
+f267aeec61c6b09ebf9e0504d1133da9a596238adf779ad08d0202d52c21ff32  bazel-bin/split_replay/split_bench.theorem
+oom 0
+oom_kill 0
+oom_group_kill 0
+Disassembly: GNU objdump (GNU Binutils for Ubuntu) 2.42 -d -C --no-show-raw-insn
+Source hashes unchanged across all stages.
+Validated 108 process medians, 108 warmups and 2160 measured batches. native
+results.jsonl SHA256 6bd4ae8d0ee492d69918e6cde7c172606125e498a2963ff8c35c9c8bffb75f8d
+SPLIT --native completed. Batch durations only.
+
+[excerpt from evidence/audit-2.txt]
+Validated 108 process medians, 108 warmups and 2160 measured batches. native
+results.jsonl SHA256 6bd4ae8d0ee492d69918e6cde7c172606125e498a2963ff8c35c9c8bffb75f8d

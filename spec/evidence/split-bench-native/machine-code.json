@@ -1,0 +1,31 @@
+{
+  "version": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "flags": [
+    "-d",
+    "-C",
+    "--no-show-raw-insn"
+  ],
+  "functions": {
+    "safe": {
+      "elf_sha256": "17183b8f83d99e286f6d6bd7de7017bda5445214d5fcf145f6c6cacd153f13e7",
+      "symbol": "0000000000029bb0 <oms_cli::bench::run_split::<oms_cli::write_out>>:",
+      "assembly_sha256": "bf87a469236eb4cd34ca4fe765d63a175c040dbadd2775c1eb8fb754bf0060ee",
+      "instructions": 587,
+      "conditional_moves": 0
+    },
+    "unchecked": {
+      "elf_sha256": "0dcd8381e50e81972f041da58f35882f0580646fbe488e9087b98d020a489045",
+      "symbol": "0000000000029ab0 <oms_cli::bench::run_split::<oms_cli::write_out>>:",
+      "assembly_sha256": "da2a56aa5ad0c7634d08e3fac56b77d85a7d34ab62ab20fe58e3a8b01c0e3881",
+      "instructions": 558,
+      "conditional_moves": 1
+    },
+    "optimized/split_replay/split_bench": {
+      "elf_sha256": "c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46",
+      "symbol": "0000000000004000 <split_bench::main>:",
+      "assembly_sha256": "938c845b1c57b06812e51e1b91c4484afe57df306d8da3272b51ffe3561dd168",
+      "instructions": 1066,
+      "conditional_moves": 31
+    }
+  }
+}

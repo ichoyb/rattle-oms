@@ -1,0 +1,232 @@
+2026-12-26T15:49:56Z
+./scripts/verify_split_bench.sh --rehearse
+Rattle flags: --define checked=off --nofetch --lockfile_mode=error -O3 --no-fallback
+Source manifest SHA256 67bd6c6cd21cfda5e41cf8ed31a07d404ecd2c71bf71d19ee27949db54735701
+Host Darwin arm64 Python 3.9.6 free_disk_bytes 535191375872
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo 1.99.1 (5f94df478 2026-08-27)
+Docker version 29.6.1, build 8900f1d
+Rattle 3237c1496bb7566637d2bacf51c67d8c984d4e56, unofficial Abreto prebuilt
+4e5d430bc3da0ac290af65d97899923e08cb2941e95258d198666c8b752446f0 target/split-tools/downloads/rattle-src.tar.gz
+5839afeabfed76712ef7ad3cb74ba0469b19f2681ea384dd570c9beedfcd43fc target/split-tools/downloads/compiler.tar.gz
+7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c target/split-tools/downloads/bazel-9.3.1-linux-x86_64
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0 target/split-proof-16/upstream/rattle/build/rattle
+3d00293faee8817744c4a83e73daf2c01646e1b562a913e0c9623bbff8c2bd32 target/split-proof-16/upstream/rattle/bazel/rules.bzl
+e7514236846537e0ae40e68319f4a3e354d32d89aa44e9daa4a555a1c1175090 target/upstream/bfa6e5455c894e4245c638418c55aa827bfc5635.tar.gz
+Standalone AnTT path $ROOT/target/split-tools/antt/target/release/antt
+Standalone AnTT SHA256 a9aa68bd6bbfa69b5bb499f273e19397c75fe2c4dd290f8172ae914f177683d2
+split_bench: proved=True o3=True fallback=False checked=off (driver)
+Docker aarch64 CPUs=18 MemTotal=16745533440
+Proof container limits: CPUs=4 memory=10g
+oms-split-bazel:bookworm sha256:0ab31df225ced664e3870326411809d194b34c7d5089d9a8844c3cbf9ac09c22
+Linux x86_64 with AVX2 exposed
+Python 3.13.18
+python@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7 sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
+Linux x86_64 with AVX2 exposed
+Python 3.13.18
+SPLIT preflight passed. This does not compile or check a theorem.
+test_antt_precedence (test_split_bench.BenchControls) ... ok
+test_bad_sample (test_split_bench.BenchControls) ... ok
+test_batch_units (test_split_bench.BenchControls) ... ok
+test_disassembly_rejects_missing_or_ambiguous_symbols (test_split_bench.BenchControls) ... ok
+test_limits (test_split_bench.BenchControls) ... ok
+test_pair_requires_same_work (test_split_bench.BenchControls) ... ok
+test_proof_required (test_split_bench.BenchControls) ... ok
+test_reservation_coverage (test_split_bench.BenchControls) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.005s
+
+OK
+original 4108 accepted=2491 denied=1617 slices_emitted=72363 {'affected_requests': 166, 'accepted_requests': 2491, 'nonfinal': 69872, 'strict': 251, 'equal': 4239, 'excess': 65382}
+ordinary 200000 accepted=200000 denied=0 slices_emitted=899992 {'affected_requests': 0, 'accepted_requests': 200000, 'nonfinal': 699992, 'strict': 0, 'equal': 829, 'excess': 699163}
+ordinary_constrained 200000 accepted=200000 denied=0 slices_emitted=899992 {'affected_requests': 173366, 'accepted_requests': 200000, 'nonfinal': 699992, 'strict': 678890, 'equal': 5568, 'excess': 15534}
+fanout 16384 accepted=16384 denied=0 slices_emitted=2088466 {'affected_requests': 0, 'accepted_requests': 16384, 'nonfinal': 2072082, 'strict': 0, 'equal': 79, 'excess': 2072003}
+fanout_constrained 16384 accepted=16384 denied=0 slices_emitted=2088466 {'affected_requests': 16204, 'accepted_requests': 16384, 'nonfinal': 2072082, 'strict': 1354867, 'equal': 9366, 'excess': 707849}
+denied 200000 accepted=0 denied=200000 slices_emitted=0 {'affected_requests': 0, 'accepted_requests': 0, 'nonfinal': 0, 'strict': 0, 'equal': 0, 'excess': 0}
+boundary 1024 accepted=512 denied=512 slices_emitted=2097152 {'affected_requests': 0, 'accepted_requests': 512, 'nonfinal': 2096640, 'strict': 0, 'equal': 2096640, 'excess': 0}
+Proof container limits: CPUs=4 memory=10g network=none
+cgroup cpu.max 400000 100000 memory.max 10737418240
+Linux x86_64
+7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c  /usr/local/bin/bazel
+b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab  /inputs/split.bin
+0d59a683bb1c5cfb341b491b200431c11e1093166c721ad30627a0b5aea3f2ed  MODULE.bazel
+d27c0baad0207070a6e24a86d7eca7ea514d02cc7938c37bd2981ca037b10665  MODULE.bazel.lock
+96527d90739ea9932e7ba6eb976e7daf91cc29ec9b9f7888d83eaa312d79ba69  split3/BUILD.bazel
+13539c714ce020f25ea51558ec4640915b3cb5e35fd32ec1b169ff65f77fe05a  split3/src/main.rt
+24e82b583806c68ea74ac941ecfc520565b0177c4fa8bf7edc2d8073eaa7659f  split3/proofs/Lib.antt
+a9bf1e9b7bc9066ae0493c4f43960d540bd9832583c58ccdc15fc103dc71aa75  src/split.rt
+7c2bd03e17015a357c0752e548763ba85aca956b759ee5b9dafe121044582795  specs/Split.antt
+e758385ea1f457d442b6631f910815415a8a84e0c51213fcc6eb8db8c9370dd2  split_kernel/BUILD.bazel
+c0dacfcf2767319e6cc88df89e3f133d4eea3f92d7168bc7f7270b36a250385d  split_kernel/specs/Lib.antt
+d793c53f97312c3fbdc6511aa2c67167481588b57e9b0f7460c89fd00e97d03d  split_kernel/proofs/Lib.antt
+988b6b1e5cfb08448e8e892db1061e13386ec3e4364ce7f0581495db26f357f7  split_kernel/proofs/Invariants.antt
+58fb065bdcf357bccfca01ae53d9c47dd6fa9c1aac07234b821af8c0849bfe3f  split_replay/BUILD.bazel
+15b11d8e3d22e203c999e0f394ea68646222decccdae166dc548af749a5b322a  split_replay/src/main.rt
+24e82b583806c68ea74ac941ecfc520565b0177c4fa8bf7edc2d8073eaa7659f  split_replay/proofs/Lib.antt
+fced4385c25dea022058a69d696391e36904392b5aeaa7cdf07f5581ce1b9c53  ../scripts/verify_rattle_proof.sh
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping:
+Loading:
+Loading: 0 packages loaded
+Analyzing: target //split_kernel:split_kernel (1 packages loaded)
+Analyzing: target //split_kernel:split_kernel (5 packages loaded, 6 targets configured)
+Analyzing: target //split_kernel:split_kernel (5 packages loaded, 6 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (12 packages loaded, 34 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (34 packages loaded, 400 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (68 packages loaded, 4503 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (123 packages loaded, 4643 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (151 packages loaded, 6193 targets configured)
+
+Analyzing: target //split_kernel:split_kernel (175 packages loaded, 8169 targets configured)
+
+INFO: Analyzed target //split_kernel:split_kernel (175 packages loaded, 8300 targets configured).
+[1 / 1] no actions running
+INFO: Found 1 target...
+Target //split_kernel:split_kernel up-to-date:
+  bazel-bin/external/rattle+/library/core/core.rtb
+  bazel-bin/external/rattle+/library/os/os.rtb
+  bazel-bin/external/rattle+/library/access/access.rtb
+  bazel-bin/external/rattle+/library/global/global.rtb
+  bazel-bin/external/rattle+/library/alloc/alloc.rtb
+  bazel-bin/external/rattle+/library/heap/heap.rtb
+  bazel-bin/external/rattle+/library/std/std.rtb
+  bazel-bin/split_kernel/split_kernel.rtb
+  bazel-bin/external/rattle+/library/core/core.rts
+  bazel-bin/external/rattle+/library/os/os.rts
+  bazel-bin/external/rattle+/library/access/access.rts
+  bazel-bin/external/rattle+/library/global/global.rts
+  bazel-bin/external/rattle+/library/alloc/alloc.rts
+  bazel-bin/external/rattle+/library/heap/heap.rts
+  bazel-bin/external/rattle+/library/std/std.rts
+  bazel-bin/split_kernel/split_kernel.rts
+  bazel-bin/external/rattle+/library/core/core.rtg
+  bazel-bin/external/rattle+/library/os/os.rtg
+  bazel-bin/external/rattle+/library/access/access.rtg
+  bazel-bin/external/rattle+/library/global/global.rtg
+  bazel-bin/external/rattle+/library/alloc/alloc.rtg
+  bazel-bin/external/rattle+/library/heap/heap.rtg
+  bazel-bin/external/rattle+/library/std/std.rtg
+  bazel-bin/split_kernel/split_kernel.rtg
+  bazel-bin/external/rattle+/library/core/core.rto
+  bazel-bin/external/rattle+/library/os/os.rto
+  bazel-bin/external/rattle+/library/access/access.rto
+  bazel-bin/external/rattle+/library/global/global.rto
+  bazel-bin/external/rattle+/library/alloc/alloc.rto
+  bazel-bin/external/rattle+/library/heap/heap.rto
+  bazel-bin/external/rattle+/library/std/std.rto
+  bazel-bin/split_kernel/split_kernel.rto
+  bazel-bin/split_kernel/split_kernel.rti
+  bazel-bin/split_kernel/split_kernel.rtc
+  bazel-bin/external/rattle+/library/core/core.tests.theorem
+  bazel-bin/external/rattle+/library/core/core.typing
+  bazel-bin/external/rattle+/library/os/os.tests.theorem
+  bazel-bin/external/rattle+/library/os/os.typing
+  bazel-bin/external/rattle+/library/access/access.tests.theorem
+  bazel-bin/external/rattle+/library/access/access.typing
+  bazel-bin/external/rattle+/library/global/global.tests.theorem
+  bazel-bin/external/rattle+/library/global/global.typing
+  bazel-bin/external/rattle+/library/alloc/alloc.tests.theorem
+  bazel-bin/external/rattle+/library/alloc/alloc.typing
+  bazel-bin/external/rattle+/library/heap/heap.tests.theorem
+  bazel-bin/external/rattle+/library/heap/heap.typing
+  bazel-bin/external/rattle+/library/std/std.tests.theorem
+  bazel-bin/external/rattle+/library/std/std.typing
+  bazel-bin/split_kernel/split_kernel.tests.theorem
+  bazel-bin/split_kernel/split_kernel.typing
+INFO: Elapsed time: 30.496s, Critical Path: 13.23s
+INFO: 1 process: 69 action cache hit, 1 internal.
+INFO: Build completed successfully, 1 total action
+c89434960b42318d2d8c25519430e1a1c32719f28130f7c7c9d9b05da81ad135  bazel-bin/split_kernel/split_kernel.theorem
+074cc925bff19a8bd4dde746cf78223aec35f642d68cc9914f98f837154229e7  bazel-bin/split_kernel/split_kernel.typing
+Library theorem and typing checked. No executable verdict requested.
+bazel 9.3.1
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /tree/rattle/rattle/build/rattle
+INFO: Checking for file changes...
+Computing main repo mapping:
+Loading:
+Loading: 0 packages loaded
+Analyzing: target //split_replay:split_bench (1 packages loaded, 0 targets configured)
+Analyzing: target //split_replay:split_bench (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //split_replay:split_bench (1 packages loaded, 4 targets configured).
+INFO: Found 1 target...
+Target //split_replay:split_bench up-to-date:
+  bazel-bin/split_replay/split_bench
+INFO: Elapsed time: 2.625s, Critical Path: 0.26s
+INFO: 1 process: 11 action cache hit, 1 internal.
+INFO: Build completed successfully, 1 total action
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  bazel-bin/split_replay/split_bench
+c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46  bazel-bin/split_replay/split_bench.verdict
+f267aeec61c6b09ebf9e0504d1133da9a596238adf779ad08d0202d52c21ff32  bazel-bin/split_replay/split_bench.theorem
+input_sha256=b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab records=4108 accepted=2491 denied=1617 slices_emitted=72363
+decision_digest=c1159b348084655be85e11e587d96788f4df990c0b6f454dea0d375869310a6a
+output_digest=e4c3f10766ed49d06795aa3cfd4117115cafdc7e5af4bc7a4b53293dc9440b3f
+step_acc=0x88e1464a197e3d1f
+Rattle: exact 677504-byte trace, both digests and all step accumulators match
+Rejected 14 malformed streams per binary. Smoke: 1 warmup + 3 repetitions.
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+1303166976
+O3 artifacts saved under $ROOT/target/split-bench/run.Siq9LYJ4/optimized
+RUSTFLAGS=-C target-cpu=x86-64-v3 linker=rust-lld
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: aarch64-apple-darwin
+release: 1.99.1
+LLVM version: 23.1.1
+cargo build --locked --offline --release --target x86_64-unknown-linux-musl -p oms-cli --target-dir $ROOT/target/split-bench/run.Siq9LYJ4/build-safe
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.2.17
+   Compiling cfg-if v1.0.5
+   Compiling oms-core v0.1.0 ($ROOT/rust/oms-core)
+   Compiling generic-array v0.14.7
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling oms-cli v0.1.0 ($ROOT/rust/oms-cli)
+    Finished `release` profile [optimized] target(s) in 3.06s
+cargo build --locked --offline --release --target x86_64-unknown-linux-musl -p oms-cli --target-dir $ROOT/target/split-bench/run.Siq9LYJ4/build-unchecked --features unsafe-unchecked
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.2.17
+   Compiling cfg-if v1.0.5
+   Compiling oms-core v0.1.0 ($ROOT/rust/oms-core)
+   Compiling generic-array v0.14.7
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling oms-cli v0.1.0 ($ROOT/rust/oms-cli)
+    Finished `release` profile [optimized] target(s) in 2.26s
+Disassembly: Apple LLVM version 21.0.0 -d -C --no-show-raw-insn
+safe {'elf_sha256': 'e04d5b499df661ac48b2397a27bda0dacefd634750ce949aaa5b462a01853cf5', 'symbol': '0000000000029bb0 <oms_cli::bench::run_split::<oms_cli::write_out>>:', 'assembly_sha256': '05511b7040a20e86a600cfae9ecff57189a4439bde0f9ce966810d493579cd10', 'instructions': 587, 'conditional_moves': 0}
+unchecked {'elf_sha256': '9e871129ed1aa110367af3171458a17da94fd9ac57097e7a24486c2ed914569d', 'symbol': '0000000000029ab0 <oms_cli::bench::run_split::<oms_cli::write_out>>:', 'assembly_sha256': 'd52418c4c1682b23a8fedc757459d903dae73c8bc4d61742848d5ba7be134380', 'instructions': 558, 'conditional_moves': 1}
+optimized/split_replay/split_bench {'elf_sha256': 'c41ae101239cfaa637b194e949364d915e896a72015e3646a81b5451b5ff7e46', 'symbol': '0000000000004000 <split_bench::main>:', 'assembly_sha256': '3d78ddcbdfbc2d2335913b01c532c67927377b69969f13eece28e7fafac997ae', 'instructions': 1066, 'conditional_moves': 31}
+{"accepted": 2491, "coverage": {"accepted_requests": 2491, "affected_requests": 166, "equal": 4239, "excess": 65382, "nonfinal": 69872, "strict": 251}, "decision_digest": "c1159b348084655be85e11e587d96788f4df990c0b6f454dea0d375869310a6a", "denied": 1617, "event": "verified", "input_sha256": "b7be328c4da0b42cdceb5db2442a5ddc66d725972c2f54336b1dda1e7752d7ab", "invalid_per_binary": 14, "output_digest": "e4c3f10766ed49d06795aa3cfd4117115cafdc7e5af4bc7a4b53293dc9440b3f", "profile": "original", "records": 4108, "slices_emitted": 72363, "step_acc": 9863241942987324703, "trace_sha256": "caa64add986d5132130f99c5ccc106d0913d569a5e2d36303e74d388c0f274d5"}
+{"accepted": 200000, "coverage": {"accepted_requests": 200000, "affected_requests": 0, "equal": 829, "excess": 699163, "nonfinal": 699992, "strict": 0}, "decision_digest": "b4723fd393c2fc1dcce78362fef84baf014221dfd1445821a4641563c567bb05", "denied": 0, "event": "verified", "input_sha256": "ed59213a7a2f1771e7d27d87fb6c2739fc6f787f6a7f7376ecaeef4afa81a467", "invalid_per_binary": 0, "output_digest": "ca16e5958a12cd1f642882930bd2874e9f6e88a0693ce7ea408b058374e116e8", "profile": "ordinary", "records": 200000, "slices_emitted": 899992, "step_acc": 6089788376321945820, "trace_sha256": "35c9001ab4149be5bcacc51caebfc1f95d47a365cbb454d32e79c3af1e42843d"}
+{"accepted": 200000, "coverage": {"accepted_requests": 200000, "affected_requests": 173366, "equal": 5568, "excess": 15534, "nonfinal": 699992, "strict": 678890}, "decision_digest": "b4723fd393c2fc1dcce78362fef84baf014221dfd1445821a4641563c567bb05", "denied": 0, "event": "verified", "input_sha256": "eaf91f996e450e4330d31633088c69f84f5819f8ef5b86edeb6c724ad72e233a", "invalid_per_binary": 0, "output_digest": "8723419992a09cc1d31d04342f521aaf348427c738121ff9f3676edb8780d8da", "profile": "ordinary_constrained", "records": 200000, "slices_emitted": 899992, "step_acc": 6470790008356497860, "trace_sha256": "5b2aef0dae4a1142c7685e2a4d95c356153d85dd195d3784a950027eb7aa8368"}
+{"accepted": 16384, "coverage": {"accepted_requests": 16384, "affected_requests": 0, "equal": 79, "excess": 2072003, "nonfinal": 2072082, "strict": 0}, "decision_digest": "d70ea6be12ca9449f449a0fd2cfca0ce38c59f363647349020a6fbc048a656d7", "denied": 0, "event": "verified", "input_sha256": "bfd68c934dfee2f8b98987ef5e2e9deaa9deed8655560784269408f51de5b7e3", "invalid_per_binary": 0, "output_digest": "31244bf172843f7e60e2cc72fcfd574e981a2d54e1a74d0c6fd14b3047a02d30", "profile": "fanout", "records": 16384, "slices_emitted": 2088466, "step_acc": 3388141206815313425, "trace_sha256": "dc9e5a0c386abf6691ceba6f5573c1013f6ec4423c611094ffdd16035a5fa215"}
+{"accepted": 16384, "coverage": {"accepted_requests": 16384, "affected_requests": 16204, "equal": 9366, "excess": 707849, "nonfinal": 2072082, "strict": 1354867}, "decision_digest": "d70ea6be12ca9449f449a0fd2cfca0ce38c59f363647349020a6fbc048a656d7", "denied": 0, "event": "verified", "input_sha256": "4db90d27c9be1befc39e2fe4c4dec891126a6c978555bf257097ad0a9152324c", "invalid_per_binary": 0, "output_digest": "4b8047f030001876239e8f41bc5d4adbecf3bf67af487731d0cea4a633135039", "profile": "fanout_constrained", "records": 16384, "slices_emitted": 2088466, "step_acc": 14990292894145773679, "trace_sha256": "79f87c29578302bdb7ea39904c2d9ae3bb4fc362397e16dd2f968d9d1afcecaa"}
+{"accepted": 0, "coverage": {"accepted_requests": 0, "affected_requests": 0, "equal": 0, "excess": 0, "nonfinal": 0, "strict": 0}, "decision_digest": "18d7f7ab652271505d2246e98c1680ffddbb6e020f843dd43d0e4de1f3c04737", "denied": 200000, "event": "verified", "input_sha256": "bee3c4e9957c2ededab9aed4afba7078db087d02cac0bf9f1803dfdc255dc6c5", "invalid_per_binary": 0, "output_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "profile": "denied", "records": 200000, "slices_emitted": 0, "step_acc": 14730258772884596843, "trace_sha256": "1c1a4085b1752a320df1b63b8755d9036890b49b7e164eeff39fbf0fac9337a8"}
+{"accepted": 512, "coverage": {"accepted_requests": 512, "affected_requests": 0, "equal": 2096640, "excess": 0, "nonfinal": 2096640, "strict": 0}, "decision_digest": "fd21440b0452259b5dc687083a87654bfb75fb82ff0dfd30735da2f19b9ed8a0", "denied": 512, "event": "verified", "input_sha256": "44328e798ef4d0de0a231401029cf33a388a6cf6de4d120c085820ffa0fbc0ba", "invalid_per_binary": 0, "output_digest": "ad5b9f5fd02a80acee89ea9e049d25e83cc45bb2d57d34d22e5c942385f098c2", "profile": "boundary", "records": 1024, "slices_emitted": 2097152, "step_acc": 47117776487670450, "trace_sha256": "b003946b4611bc81c9c67169b93b2cd5b0ead3784cdcea3ebebc6ba30901f61a"}
+{"event": "complete", "mode": "rehearsal-only", "samples_per_variant_per_profile": 120}
+Source hashes unchanged across all stages.
+Validated 108 process medians, 108 warmups and 2160 measured batches. rehearsal-only
+results.jsonl SHA256 dce2f47840e087970b764908268412498ef59e8b9f5e4eb522331d2f572f87c6
+SPLIT --rehearse completed. Batch durations only.

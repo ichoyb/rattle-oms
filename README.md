@@ -80,6 +80,11 @@ rehearsal records individual process medians and disassembly hashes for
 all three Linux binaries. The rehearsal does not establish
 native speed. Timing covers planning, emission and result accumulation.
 
+[Two native Linux runs](spec/evidence/split-bench-native/README.md) on one
+Xeon Platinum 8488C repeated the same ranking within each workload. Rattle
+O3 had the lowest batch p50 for both ordinary profiles, unchecked Rust for
+both high fan-out profiles and the boundary case, and safe Rust for denials.
+
 The standalone AnTT [maximal_prefix theorem](rattle/arithmetic/Lib.antt)
 compares a greedy allocation to **every** legal allocation of the same total
 and length. The greedy cumulative quantity is at least as large at every
